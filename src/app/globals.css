@@ -170,7 +170,8 @@ h1 { margin: 0 0 24px; font-size: clamp(48px, 7vw, 78px); letter-spacing: -.055e
   h1 { font-size: clamp(43px, 14vw, 62px); }
   .demo-row { flex-direction: column; }
   .demo-row select { width: 100%; max-width: none; }
-  .tabs { overflow-x: auto; }
+  .tabs { overflow-x: auto; scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
   .tabs button { flex-shrink: 0; padding-inline: 12px; }
   .reading-column, .guide-column, .recall-card, .grade-card, .connections { padding: 18px; }
   .section-heading { flex-direction: column; }

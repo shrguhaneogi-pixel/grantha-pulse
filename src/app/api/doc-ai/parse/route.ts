@@ -96,7 +96,7 @@ export async function POST(request: Request) {
       fileToParse = new File([bytes], "sample-chapter.pdf", {
         type: "application/pdf",
       });
-      title = "Sample Chapter PDF (Gitanjali Excerpt)";
+      title = "Sample Chapter PDF (Sadhana Excerpt)";
     } else if (uploaded instanceof File && uploaded.size > 0) {
       fileToParse = uploaded;
       title = uploaded.name.replace(/\.[^.]+$/, "") || "Uploaded Document";

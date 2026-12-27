@@ -245,6 +245,7 @@ export default function Home() {
     setDocTitle(`${result.title} (${result.pages} page${result.pages === 1 ? "" : "s"})`);
     setTranslatedText("");
     setGuide(null);
+    setAudio("");
     setTab("read");
   }
 
@@ -426,7 +427,9 @@ export default function Home() {
                 </p>
                 <h2>{docTitle || selectedSample.title}</h2>
               </div>
-              <span className="theme-tag">{selectedSample.theme}</span>
+              <span className="theme-tag">
+                {docTitle ? "Document AI parsed" : selectedSample.theme}
+              </span>
             </div>
             <div className="doc-quick-bar">
               <button

@@ -91,11 +91,11 @@ export async function POST(request: Request) {
             messages: [
               {
                 role: "system",
-                content: `You are a multilingual reading tutor. Return only valid JSON with no markdown fences. Keep JSON keys in English ("digest", "questions", "key_terms", "term", "meaning"). ${scriptRule}`,
+                content: `You are a multilingual reading tutor. Analyze the given chapter and return ONLY valid JSON with no markdown fences and no placeholder text. Use exact English JSON keys: "digest" (array of 3 distinct, specific summary sentences from the chapter), "questions" (array of 3 specific Socratic recall questions about the chapter's ideas), and "key_terms" (array of 3 to 5 objects, each with "term" and "meaning" drawn directly from the chapter). ${scriptRule}`,
               },
               {
                 role: "user",
-                content: `Create a study guide in ${langLabel} from this chapter. ${scriptRule}\nReturn exactly: {"digest":["three short points"],"questions":["three Socratic questions"],"key_terms":[{"term":"string","meaning":"string"}]}.\n\nChapter:\n${text}`,
+                content: `Create a chapter-specific active-recall study guide in ${langLabel}. ${scriptRule}\nDo NOT echo instructions or generic labels—write real content grounded in the chapter below.\n\nChapter:\n${text}`,
               },
             ],
             model: "sarvam-105b",
