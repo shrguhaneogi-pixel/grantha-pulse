@@ -16,6 +16,39 @@ export const languages = [
 
 export type LanguageCode = (typeof languages)[number];
 
+export function normalizeSarvamLanguage(code: string): string {
+  return code === "or-IN" ? "od-IN" : code;
+}
+
+export function getErrorStatus(error: unknown): number {
+  if (typeof error === "object" && error !== null) {
+    if ("statusCode" in error && Number.isFinite(Number((error as { statusCode?: unknown }).statusCode))) {
+      return Number((error as { statusCode?: unknown }).statusCode);
+    }
+    if ("status" in error && Number.isFinite(Number((error as { status?: unknown }).status))) {
+      return Number((error as { status?: unknown }).status);
+    }
+  }
+  return 0;
+}
+
+export function formatSarvamError(error: unknown, fallback: string): { status: number; message: string } {
+  const status = getErrorStatus(error);
+  if (status === 402) {
+    return {
+      status: 402,
+      message: "Sarvam API credits exhausted (HTTP 402 Payment Required).",
+    };
+  }
+  if (error instanceof Error && error.message) {
+    return {
+      status: status >= 400 && status < 600 ? status : 502,
+      message: `${fallback}: ${error.message}`,
+    };
+  }
+  return { status: 502, message: fallback };
+}
+
 export type Telemetry = {
   product: string;
   model: string;
@@ -48,17 +81,9 @@ export async function retry429<T>(
     try {
       return await operation();
     } catch (error) {
-      const status =
-        typeof error === "object" &&
-        error !== null &&
-        "statusCode" in error
-          ? Number((error as { statusCode?: number }).statusCode)
-          : typeof error === "object" &&
-              error !== null &&
-              "status" in error
-            ? Number((error as { status?: number }).status)
-            : 0;
-      if (status !== 429 || attempt === retries - 1) throw error;
+      const status = getErrorStatus(error);
+      // Never retry HTTP 402 (credits exhausted) or non-429 errors
+      if (status === 402 || status !== 429 || attempt === retries - 1) throw error;
       await new Promise((resolve) => setTimeout(resolve, delay));
       delay *= 2;
     }

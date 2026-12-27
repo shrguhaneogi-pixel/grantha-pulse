@@ -1,4 +1,10 @@
-import { getSarvamClient, missingKeyResponse, retry429, withTelemetry } from "@/lib/sarvam";
+import {
+  formatSarvamError,
+  getSarvamClient,
+  missingKeyResponse,
+  retry429,
+  withTelemetry,
+} from "@/lib/sarvam";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -25,7 +31,7 @@ export async function POST(request: Request) {
               {
                 role: "system",
                 content:
-                  "You are a multilingual reading tutor. Return only valid JSON.",
+                  "You are a multilingual reading tutor. Return only valid JSON with no markdown fences.",
               },
               {
                 role: "user",
@@ -33,7 +39,8 @@ export async function POST(request: Request) {
               },
             ],
             model: "sarvam-105b",
-            max_tokens: 2048,
+            reasoning_effort: "low",
+            max_tokens: 4096,
             stream: false,
             response_format: { type: "json_object" },
           });
@@ -45,12 +52,16 @@ export async function POST(request: Request) {
     return Response.json({ ...result.data, telemetry: result.telemetry });
   } catch (caught) {
     const wrapped = caught as { error?: unknown; telemetry?: unknown };
+    const formatted = formatSarvamError(
+      wrapped.error ?? caught,
+      "Study guide generation failed",
+    );
     return Response.json(
       {
-        error: "Study guide generation failed",
+        error: formatted.message,
         telemetry: wrapped.telemetry,
       },
-      { status: 502 },
+      { status: formatted.status },
     );
   }
 }

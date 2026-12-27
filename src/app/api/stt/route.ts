@@ -1,4 +1,10 @@
-import { missingKeyResponse, sarvamFetch, withTelemetry } from "@/lib/sarvam";
+import {
+  formatSarvamError,
+  missingKeyResponse,
+  normalizeSarvamLanguage,
+  sarvamFetch,
+  withTelemetry,
+} from "@/lib/sarvam";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -26,17 +32,20 @@ export async function POST(request: Request) {
       language,
       async () => {
         const multipart = new FormData();
-        multipart.append("file", file, "recall.webm");
+        multipart.append("file", file, file.name || "recall.webm");
         multipart.append("model", "saaras:v4");
         multipart.append("mode", mode);
-        multipart.append("language_code", language === "or-IN" ? "od-IN" : language);
+        multipart.append("language_code", normalizeSarvamLanguage(language));
         multipart.append("keyterms", keytermsRaw);
         const response = await sarvamFetch("/speech-to-text", {
           method: "POST",
           body: multipart,
         });
         if (!response.ok) {
-          throw new Error(`Saaras returned ${response.status}`);
+          const detail = await response.text().catch(() => "");
+          const err = new Error(`Saaras returned ${response.status}${detail ? `: ${detail.slice(0, 200)}` : ""}`) as Error & { statusCode?: number };
+          err.statusCode = response.status;
+          throw err;
         }
         return response.json();
       },
@@ -48,10 +57,14 @@ export async function POST(request: Request) {
       telemetry: result.telemetry,
     });
   } catch (caught) {
-    const wrapped = caught as { telemetry?: unknown };
+    const wrapped = caught as { error?: unknown; telemetry?: unknown };
+    const formatted = formatSarvamError(
+      wrapped.error ?? caught,
+      "Speech transcription failed",
+    );
     return Response.json(
-      { error: "Speech transcription failed", telemetry: wrapped.telemetry },
-      { status: 502 },
+      { error: formatted.message, telemetry: wrapped.telemetry },
+      { status: formatted.status },
     );
   }
 }

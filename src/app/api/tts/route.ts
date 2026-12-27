@@ -1,4 +1,12 @@
-import { getSarvamClient, missingKeyResponse, retry429, withTelemetry } from "@/lib/sarvam";
+import type { SarvamAI } from "sarvamai";
+import {
+  formatSarvamError,
+  getSarvamClient,
+  missingKeyResponse,
+  normalizeSarvamLanguage,
+  retry429,
+  withTelemetry,
+} from "@/lib/sarvam";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -22,7 +30,7 @@ export async function POST(request: Request) {
         retry429(async () =>
           client.textToSpeech.convert({
             text: text.slice(0, 2500),
-            language_code: language === "or-IN" ? "od-IN" : language,
+            language_code: normalizeSarvamLanguage(language) as SarvamAI.TextToSpeechLanguage,
             model: "bulbul:v4-flash",
             output_audio_codec: "wav",
           }),
@@ -36,10 +44,14 @@ export async function POST(request: Request) {
       telemetry: result.telemetry,
     });
   } catch (caught) {
-    const wrapped = caught as { telemetry?: unknown };
+    const wrapped = caught as { error?: unknown; telemetry?: unknown };
+    const formatted = formatSarvamError(
+      wrapped.error ?? caught,
+      "Speech synthesis failed",
+    );
     return Response.json(
-      { error: "Speech synthesis failed", telemetry: wrapped.telemetry },
-      { status: 502 },
+      { error: formatted.message, telemetry: wrapped.telemetry },
+      { status: formatted.status },
     );
   }
 }

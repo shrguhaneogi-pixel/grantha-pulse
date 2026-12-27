@@ -1,4 +1,10 @@
-import { missingKeyResponse, sarvamFetch, withTelemetry } from "@/lib/sarvam";
+import {
+  formatSarvamError,
+  getSarvamClient,
+  missingKeyResponse,
+  retry429,
+  withTelemetry,
+} from "@/lib/sarvam";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -17,35 +23,34 @@ export async function POST(request: Request) {
   }
 
   try {
+    const client = getSarvamClient();
+    if (!client) return missingKeyResponse();
     const result = await withTelemetry(
       "Sarvam Prism",
-      "systemone",
+      "sarvam-prism",
       "/api/prism/grade",
       language,
-      async () => {
-        const response = await sarvamFetch("/v2/systemone", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            mode: "score",
-            levels: [...levels],
-            question: "Compare the recall answer against the chapter source.",
-            text: `Chapter source:\n${source}\n\nRecall answer:\n${answer}`,
+      () =>
+        retry429(() =>
+          client.decisions.create({
+            model: "sarvam-prism",
+            state: `Chapter source:\n${source}\n\nRecall answer:\n${answer}`,
+            questions: {
+              mastery: {
+                type: "score",
+                instructions:
+                  "Grade how accurately and completely the recall answer captures the chapter source, from forgot (0) to mastered (4).",
+                criteria: [...levels],
+              },
+            },
           }),
-        });
-        if (!response.ok) throw new Error(`Prism returned ${response.status}`);
-        return response.json();
-      },
+        ),
     );
-    const raw = result.data as Record<string, unknown>;
-    const rawDistribution =
-      typeof raw.distribution === "object" && raw.distribution
-        ? (raw.distribution as Record<string, number>)
-        : typeof raw.probabilities === "object" && raw.probabilities
-          ? (raw.probabilities as Record<string, number>)
-          : {};
-    const probabilities = levels.map((level) => {
-      const value = rawDistribution[level];
+    const mastery = result.data.answers.mastery;
+    const rawProbabilities =
+      mastery && mastery.type === "score" ? mastery.probabilities : {};
+    const probabilities = levels.map((level, index) => {
+      const value = rawProbabilities[String(index)] ?? rawProbabilities[level];
       return Number.isFinite(value) ? Number(value) : 0;
     });
     const total = probabilities.reduce((sum, value) => sum + value, 0);
@@ -61,15 +66,22 @@ export async function POST(request: Request) {
         levels.map((level, index) => [level, normalized[index]]),
       ),
       distribution: normalized,
+      score: mastery && mastery.type === "score" ? mastery.score : maxIndex,
+      confidence:
+        mastery && mastery.type === "score" ? mastery.confidence : undefined,
       selected_level: levels[maxIndex],
       next_review: intervals[maxIndex],
       telemetry: result.telemetry,
     });
   } catch (caught) {
-    const wrapped = caught as { telemetry?: unknown };
+    const wrapped = caught as { error?: unknown; telemetry?: unknown };
+    const formatted = formatSarvamError(
+      wrapped.error ?? caught,
+      "Mastery grading failed",
+    );
     return Response.json(
-      { error: "Mastery grading failed", telemetry: wrapped.telemetry },
-      { status: 502 },
+      { error: formatted.message, telemetry: wrapped.telemetry },
+      { status: formatted.status },
     );
   }
 }

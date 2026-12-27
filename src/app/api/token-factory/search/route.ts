@@ -1,5 +1,10 @@
 import OpenAI from "openai";
-import { missingKeyResponse, retry429, withTelemetry } from "@/lib/sarvam";
+import {
+  formatSarvamError,
+  missingKeyResponse,
+  retry429,
+  withTelemetry,
+} from "@/lib/sarvam";
 import { sampleChapters } from "@/data/samples";
 
 export const runtime = "nodejs";
@@ -51,10 +56,14 @@ export async function POST(request: Request) {
       telemetry: result.telemetry,
     });
   } catch (caught) {
-    const wrapped = caught as { telemetry?: unknown };
+    const wrapped = caught as { error?: unknown; telemetry?: unknown };
+    const formatted = formatSarvamError(
+      wrapped.error ?? caught,
+      "Cross-chapter search failed",
+    );
     return Response.json(
-      { error: "Cross-chapter search failed", telemetry: wrapped.telemetry },
-      { status: 502 },
+      { error: formatted.message, telemetry: wrapped.telemetry },
+      { status: formatted.status },
     );
   }
 }
