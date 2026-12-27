@@ -4,6 +4,7 @@ import {
   getSarvamClient,
   missingKeyResponse,
   normalizeSarvamLanguage,
+  readJsonObject,
   retry429,
   withTelemetry,
 } from "@/lib/sarvam";
@@ -36,14 +37,15 @@ function chunkText(input: string, maxChars = MAYURA_MAX_CHARS): string[] {
 
 export async function POST(request: Request) {
   if (!process.env.SARVAM_API_KEY) return missingKeyResponse();
-  const body = await request.json();
+  const body = await readJsonObject(request);
+  if (!body) return Response.json({ error: "Invalid JSON body" }, { status: 400 });
   const text = typeof body.text === "string" ? body.text.trim() : "";
   const target = typeof body.target_language === "string" ? body.target_language : "hi-IN";
   const source = typeof body.source_language === "string" ? body.source_language : "en-IN";
-  const mode = (["formal", "modern-colloquial", "code-mixed"].includes(body.mode)
+  const mode = (["formal", "modern-colloquial", "code-mixed"].includes(String(body.mode))
     ? body.mode
     : "formal") as SarvamAI.TranslateMode;
-  const outputScript = (["roman", "fully-native"].includes(body.output_script)
+  const outputScript = (["roman", "fully-native"].includes(String(body.output_script))
     ? body.output_script
     : undefined) as SarvamAI.TransliterateMode | undefined;
   if (!text) return Response.json({ error: "Text is required" }, { status: 400 });

@@ -2,6 +2,7 @@ import {
   formatSarvamError,
   getSarvamClient,
   missingKeyResponse,
+  readJsonObject,
   retry429,
   withTelemetry,
 } from "@/lib/sarvam";
@@ -14,7 +15,8 @@ const intervals = ["10 minutes", "1 day", "3 days", "7 days", "21 days"];
 
 export async function POST(request: Request) {
   if (!process.env.SARVAM_API_KEY) return missingKeyResponse();
-  const body = await request.json();
+  const body = await readJsonObject(request);
+  if (!body) return Response.json({ error: "Invalid JSON body" }, { status: 400 });
   const source = typeof body.source === "string" ? body.source.trim() : "";
   const answer = typeof body.answer === "string" ? body.answer.trim() : "";
   const language = typeof body.language === "string" ? body.language : "en-IN";

@@ -1,20 +1,23 @@
 import { SarvamAIClient } from "sarvamai";
+export {
+  languageOptions,
+  languages,
+  type LanguageCode,
+} from "@/lib/languages";
 
-export const languages = [
-  "hi-IN",
-  "bn-IN",
-  "ta-IN",
-  "te-IN",
-  "mr-IN",
-  "gu-IN",
-  "kn-IN",
-  "ml-IN",
-  "pa-IN",
-  "or-IN",
-  "en-IN",
-] as const;
-
-export type LanguageCode = (typeof languages)[number];
+export async function readJsonObject(
+  request: Request,
+): Promise<Record<string, unknown> | null> {
+  try {
+    const parsed: unknown = await request.json();
+    if (typeof parsed === "object" && parsed !== null && !Array.isArray(parsed)) {
+      return parsed as Record<string, unknown>;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
 
 export function normalizeSarvamLanguage(code: string): string {
   return code === "or-IN" ? "od-IN" : code;

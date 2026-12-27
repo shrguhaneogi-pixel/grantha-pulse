@@ -4,6 +4,7 @@ import {
   getSarvamClient,
   missingKeyResponse,
   normalizeSarvamLanguage,
+  readJsonObject,
   retry429,
   withTelemetry,
 } from "@/lib/sarvam";
@@ -13,7 +14,8 @@ export const maxDuration = 60;
 
 export async function POST(request: Request) {
   if (!process.env.SARVAM_API_KEY) return missingKeyResponse();
-  const body = await request.json();
+  const body = await readJsonObject(request);
+  if (!body) return Response.json({ error: "Invalid JSON body" }, { status: 400 });
   const text = typeof body.text === "string" ? body.text.trim() : "";
   const language = typeof body.language === "string" ? body.language : "en-IN";
   if (!text) return Response.json({ error: "Text is required" }, { status: 400 });

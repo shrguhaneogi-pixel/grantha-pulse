@@ -5,20 +5,7 @@ import EngineInspector, {
   type InspectorEvent,
 } from "@/components/EngineInspector";
 import { sampleChapters } from "@/data/samples";
-
-const languages = [
-  ["hi-IN", "हिन्दी"],
-  ["bn-IN", "বাংলা"],
-  ["ta-IN", "தமிழ்"],
-  ["te-IN", "తెలుగు"],
-  ["mr-IN", "मराठी"],
-  ["gu-IN", "ગુજરાતી"],
-  ["kn-IN", "ಕನ್ನಡ"],
-  ["ml-IN", "മലയാളം"],
-  ["pa-IN", "ਪੰਜਾਬੀ"],
-  ["or-IN", "ଓଡ଼ିଆ"],
-  ["en-IN", "English"],
-] as const;
+import { languageOptions } from "@/lib/languages";
 
 type StudyGuide = {
   digest: string[];
@@ -237,7 +224,7 @@ export default function Home() {
             value={language}
             onChange={(event) => changeLanguage(event.target.value)}
           >
-            {languages.map(([code, name]) => (
+            {languageOptions.map(({ code, name }) => (
               <option key={code} value={code}>
                 {name} · {code}
               </option>
@@ -357,7 +344,7 @@ export default function Home() {
               </div>
               <div>
                 <h3>
-                  {languages.find(([code]) => code === language)?.[1]} · {language}
+                  {languageOptions.find((option) => option.code === language)?.name} · {language}
                 </h3>
                 {translatedText ? (
                   <p>{translatedText}</p>

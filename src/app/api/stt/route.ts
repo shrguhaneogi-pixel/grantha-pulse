@@ -11,7 +11,12 @@ export const maxDuration = 60;
 
 export async function POST(request: Request) {
   if (!process.env.SARVAM_API_KEY) return missingKeyResponse();
-  const form = await request.formData();
+  let form: FormData;
+  try {
+    form = await request.formData();
+  } catch {
+    return Response.json({ error: "Invalid multipart form data" }, { status: 400 });
+  }
   const file = form.get("audio");
   const language = String(form.get("language") || "hi-IN");
   const mode = ["transcribe", "codemix", "translate"].includes(

@@ -2,6 +2,7 @@ import {
   formatSarvamError,
   getSarvamClient,
   missingKeyResponse,
+  readJsonObject,
   retry429,
   withTelemetry,
 } from "@/lib/sarvam";
@@ -9,9 +10,47 @@ import {
 export const runtime = "nodejs";
 export const maxDuration = 60;
 
+type StudyGuidePayload = {
+  digest: string[];
+  questions: string[];
+  key_terms: { term: string; meaning: string }[];
+};
+
+function parseStudyGuideJson(raw: string): StudyGuidePayload {
+  const cleaned = raw
+    .trim()
+    .replace(/^```(?:json)?\s*/i, "")
+    .replace(/\s*```$/, "");
+  const parsed: unknown = JSON.parse(cleaned);
+  if (typeof parsed !== "object" || parsed === null) {
+    throw new Error("Sarvam returned an invalid study guide payload");
+  }
+  const obj = parsed as Record<string, unknown>;
+  const digest = Array.isArray(obj.digest)
+    ? obj.digest.filter((item): item is string => typeof item === "string")
+    : [];
+  const questions = Array.isArray(obj.questions)
+    ? obj.questions.filter((item): item is string => typeof item === "string")
+    : [];
+  const key_terms = Array.isArray(obj.key_terms)
+    ? obj.key_terms.filter(
+        (item): item is { term: string; meaning: string } =>
+          typeof item === "object" &&
+          item !== null &&
+          typeof (item as Record<string, unknown>).term === "string" &&
+          typeof (item as Record<string, unknown>).meaning === "string",
+      )
+    : [];
+  if (digest.length === 0 && questions.length === 0 && key_terms.length === 0) {
+    throw new Error("Sarvam returned an empty study guide");
+  }
+  return { digest, questions, key_terms };
+}
+
 export async function POST(request: Request) {
   if (!process.env.SARVAM_API_KEY) return missingKeyResponse();
-  const body = await request.json();
+  const body = await readJsonObject(request);
+  if (!body) return Response.json({ error: "Invalid JSON body" }, { status: 400 });
   const text = typeof body.text === "string" ? body.text.trim() : "";
   const language = typeof body.language === "string" ? body.language : "en-IN";
   if (!text) return Response.json({ error: "Chapter text is required" }, { status: 400 });
@@ -46,7 +85,7 @@ export async function POST(request: Request) {
           });
           const content = response.choices[0]?.message?.content;
           if (!content) throw new Error("Sarvam returned no study guide");
-          return JSON.parse(content);
+          return parseStudyGuideJson(content);
         }),
     );
     return Response.json({ ...result.data, telemetry: result.telemetry });
