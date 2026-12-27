@@ -1,72 +1,48 @@
 # GranthaPulse
 
-GranthaPulse is a multilingual reading companion for the Sarvam AI Year-End Hackathon, Track 01: Read More Books. It turns a chapter into Socratic active recall, a side-by-side Indian-language translation, and natural Indic narration.
+GranthaPulse is a zero-login, Vercel-native reading studio for Sarvam AI Year-End Hackathon Track 01: Read More Books.
 
 ## Local setup
 
-### Backend
-
 ```bash
-python3.11 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r backend/requirements.txt
-cp backend/.env.example .env
-# Add your SARVAM_API_KEY to .env
-uvicorn backend.main:app --reload
-```
-
-The API listens on `http://localhost:8000`. Without a key, `/api/health` and `/api/samples` still work; Sarvam endpoints return HTTP 503 with setup guidance.
-
-### Frontend
-
-In another terminal:
-
-```bash
-cd frontend
+npm install
 cp .env.example .env.local
-npm ci
+# Set SARVAM_API_KEY in .env.local
 npm run dev
 ```
 
-Open `http://localhost:3000`. Set `NEXT_PUBLIC_API_URL` in `frontend/.env.local` if the backend is hosted elsewhere. The three public-domain samples can be loaded without signing in.
+Open `http://localhost:3000`.
 
-## Environment variables
+Without `SARVAM_API_KEY`, the interface and health endpoint remain available. Live Sarvam routes return HTTP 503 with `{ "error": "SARVAM_API_KEY is not configured" }`.
 
-| Variable | Used by | Description |
+## Environment
+
+| Variable | Required | Purpose |
 | --- | --- | --- |
-| `SARVAM_API_KEY` | Backend | Sarvam API subscription key; required for live generation, translation, and audio. |
-| `FRONTEND_ORIGINS` | Backend | Comma-separated allowed browser origins; defaults to `http://localhost:3000,http://127.0.0.1:3000`. |
-| `NEXT_PUBLIC_API_URL` | Frontend | Backend base URL; defaults to `http://localhost:8000`. |
+| `SARVAM_API_KEY` | Live demo | Sarvam SDK, native Sarvam fetch, Prism, and Token Factory |
 
 ## Architecture
 
-- `backend/`: Python 3.11 FastAPI API and async Sarvam SDK services. Shared request handling adds bounded exponential backoff for HTTP 429 and consistent product/model/latency/language/request-ID/status telemetry.
-- `frontend/`: Next.js 16 App Router, TypeScript, and Tailwind CSS v4 reading interface with a persistent 10-language selector and Sarvam Engine Inspector.
-- `data/samples/`: Three public-domain chapter samples and matching PDFs for a no-login demo.
-- `render.yaml` and `frontend/vercel.json`: Render API and Vercel frontend deployment configuration.
+- `src/app/api/**/route.ts`: Vercel Node.js route handlers.
+- `src/lib/sarvam.ts`: Shared client helper, 429 retry, and telemetry.
+- `src/data/samples.ts`: Three public-domain reading chapters.
+- `src/components/EngineInspector.tsx`: Live call log.
+- `src/app/page.tsx`: Reading, recall, and cross-book workspace.
 
-## Sarvam product checklist
+## Product matrix
 
-- [x] Sarvam 105B — Socratic active-recall study guides.
-- [x] Mayura / Sarvam Translate — chapter translation and optional Roman-script transliteration.
-- [x] Bulbul — Indic narration using `bulbul:v4-flash`.
-- [ ] Document AI — PDF parsing and extraction (Milestone 2).
-- [ ] Saaras — speech recognition (Milestone 2).
-- [ ] Saaras — speech translation (Milestone 2).
-- [ ] Voice Agents — spoken recall sessions (Milestone 2).
-- [ ] Dictate — margin dictation (Milestone 2).
-- [ ] Prism — mastery grading (Milestone 2).
-- [ ] Content Studio — audio dubbing (Milestone 3).
-- [ ] Cowork — weekly learning digest (Milestone 3).
+| Product | Status | Integration |
+| --- | --- | --- |
+| Sarvam 105B | Live | `/api/study-guide` |
+| Mayura | Live | `/api/translate` |
+| Bulbul | Live | `/api/tts` |
+| Saaras | Live | `/api/stt` |
+| Sarvam Prism | Live | `/api/prism/grade` |
+| Token Factory | Live | `/api/token-factory/search` |
 
 ## Verification
 
-From the repository root:
-
 ```bash
-ruff check backend
-pytest backend/tests
-cd frontend
 npm run typecheck
 npm run build
 ```

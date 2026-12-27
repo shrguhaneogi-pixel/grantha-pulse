@@ -1,31 +1,16 @@
-# Sarvam SDK implementation notes
+# GranthaPulse Sarvam implementation notes
 
-Keep Sarvam calls in backend service modules, use `SARVAM_API_KEY` through `AsyncSarvamAI`, and add telemetry for each product request. Never substitute mock responses in production code; API-key absence must return HTTP 503. Mocks belong only in pytest.
+All live calls must use `SARVAM_API_KEY` and return HTTP 503 when absent. Keep shared 429 backoff and telemetry in `src/lib/sarvam.ts`. Every route under `src/app/api/**/route.ts` must use `runtime = "nodejs"` and `maxDuration = 60`.
 
-## Document AI
+## JavaScript SDK Document AI
 
-- For `doc_ai.parse` and `doc_ai.extract`, `file` must be a list, including when there is only one file.
-- Pass `job_id` positionally to `get_status(job_id)`.
-- Pass schemas as `json.dumps(schema)`.
+- `file` must be an array, even for one file: `file: [file]`.
+- `getStatus(jobId)` receives `jobId` positionally.
+- Serialize schemas with `JSON.stringify(schema)`.
 
 ## Sarvam Prism
 
-- Use synchronous, text-only JSON requests with `POST /v2/systemone`.
-- Image input and streaming are not supported.
-- Supported modes: `noul`, `choice` (2–255 options), and `score` (2–10 levels).
-- The token limit is 32,768 tokens per question.
-
-## Saaras
-
-- Use `model="saaras:v4"`.
-- Supported modes: `transcribe`, `translate`, `verbatim`, `translit`, and `codemix`.
-
-## Bulbul
-
-- Use `model="bulbul:v4-flash"`.
-- The response `audios` array contains base64-encoded audio; decode it before serving or playing audio.
-
-## Cowork
-
-- Use `SarvamManagedAgents()` from `sarvam-managed-agents`.
-- Authenticate with `SARVAM_API_KEY` against `https://chat.sarvamclaw.sarvam.ai`.
+- Use synchronous text-only JSON with `POST /v2/systemone`.
+- Do not send images or streaming requests.
+- Supported modes include `noul`, `choice` with 2–255 options, and `score` with 2–10 levels.
+- The limit is 32,768 tokens per question.
