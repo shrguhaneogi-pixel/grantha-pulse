@@ -13,6 +13,9 @@ export async function GET() {
       "Saaras",
       "Sarvam Prism",
       "Token Factory",
+      "Document AI",
+      "Dictate",
+      "Content Studio (Voice Cloning)",
     ],
   });
 }

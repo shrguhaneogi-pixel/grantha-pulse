@@ -1,6 +1,8 @@
 # GranthaPulse
 
-GranthaPulse is a zero-login, Vercel-native reading studio for Sarvam AI Year-End Hackathon Track 01: Read More Books.
+GranthaPulse is a zero-login, Vercel-native active-recall reading studio for the Sarvam AI Year-End Hackathon (Track 01: Read More Books), powered by **9 live Sarvam AI products** across **10 Indian languages plus `en-IN`**.
+
+Live production: `https://granthapulse.vercel.app`
 
 ## Local setup
 
@@ -13,36 +15,47 @@ npm run dev
 
 Open `http://localhost:3000`.
 
-Without `SARVAM_API_KEY`, the interface and health endpoint remain available. Live Sarvam routes return HTTP 503 with `{ "error": "SARVAM_API_KEY is not configured" }`.
+Without `SARVAM_API_KEY`, the interface and health endpoint remain available. Live Sarvam routes return HTTP `503` with `{ "error": "SARVAM_API_KEY is not configured" }`. HTTP `429` is retried with exponential backoff, and HTTP `402` (credits exhausted) is never retried and surfaces clearly.
 
 ## Environment
 
 | Variable | Required | Purpose |
 | --- | --- | --- |
-| `SARVAM_API_KEY` | Live demo | Sarvam SDK, native Sarvam fetch, Prism, and Token Factory |
+| `SARVAM_API_KEY` | Live demo | Sarvam SDK (`sarvamai`), Prism REST, and Token Factory OpenAI-compatible client |
+
+## Supported languages
+
+`hi-IN`, `bn-IN`, `ta-IN`, `te-IN`, `mr-IN`, `gu-IN`, `kn-IN`, `ml-IN`, `pa-IN`, `or-IN` (normalized to `od-IN` for APIs that require it; kept as `or-IN` for Dictate), and `en-IN`.
 
 ## Architecture
 
-- `src/app/api/**/route.ts`: Vercel Node.js route handlers.
-- `src/lib/sarvam.ts`: Shared client helper, 429 retry, and telemetry.
+- `src/app/api/**/route.ts`: Vercel Node.js route handlers (`runtime = "nodejs"`, `maxDuration = 60`).
+- `src/lib/sarvam.ts`: Shared client helper, `429` retry, `402` error formatting, and telemetry wrapper.
+- `src/lib/languages.ts`: Shared client-safe list of 10 Indian languages + `en-IN`.
 - `src/data/samples.ts`: Three public-domain reading chapters.
-- `src/components/EngineInspector.tsx`: Live call log.
-- `src/app/page.tsx`: Reading, recall, and cross-book workspace.
+- `public/samples/sample-chapter.pdf`: Bundled 1-page sample PDF for 1-click Document AI testing.
+- `public/samples/sample-voice.wav`: Bundled reference WAV (Bulbul) for 1-click Voice Cloning testing.
+- `src/components/EngineInspector.tsx`: Live Sarvam Engine Inspector call log.
+- `src/app/page.tsx`: Reading, recall, studio (Document AI, Dictate, Voice Cloning), and cross-book workspace.
 
-## Product matrix
+## Product matrix (9/11 Live Sarvam AI Products)
 
-| Product | Status | Integration |
-| --- | --- | --- |
-| Sarvam 105B | Live | `/api/study-guide` |
-| Mayura | Live | `/api/translate` |
-| Bulbul | Live | `/api/tts` |
-| Saaras | Live | `/api/stt` |
-| Sarvam Prism | Live | `/api/prism/grade` |
-| Token Factory | Live | `/api/token-factory/search` |
+| # | Product | Status | Route |
+| --- | --- | --- | --- |
+| 1 | Sarvam 105B | Live | `POST /api/study-guide` |
+| 2 | Mayura | Live | `POST /api/translate` |
+| 3 | Bulbul | Live | `POST /api/tts` |
+| 4 | Saaras | Live | `POST /api/stt` |
+| 5 | Sarvam Prism | Live | `POST /api/prism/grade` |
+| 6 | Token Factory | Live | `POST /api/token-factory/search` |
+| 7 | Document AI | Live | `POST /api/doc-ai/parse` |
+| 8 | Dictate | Live | `POST /api/dictate` |
+| 9 | Content Studio (Voice Cloning) | Live | `POST /api/studio/voice-clone` |
 
 ## Verification
 
 ```bash
 npm run typecheck
+npm run lint
 npm run build
 ```

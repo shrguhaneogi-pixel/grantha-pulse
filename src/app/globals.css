@@ -142,8 +142,21 @@ h1 { margin: 0 0 24px; font-size: clamp(48px, 7vw, 78px); letter-spacing: -.055e
 .status-success { color: #31643a; }
 .status-error { color: #9d3327; }
 
+.doc-quick-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 12px 0 8px; padding: 10px 12px; border: 1px dashed var(--line); border-radius: 4px; background: #f8f6ef; }
+.doc-hint { color: var(--muted); font-size: 12px; }
+.studio-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; padding-block: 22px; }
+.studio-card { border: 1px solid var(--line); border-radius: 5px; background: var(--surface); padding: 26px; display: flex; flex-direction: column; gap: 12px; }
+.studio-card-wide { grid-column: 1 / -1; }
+.studio-card h2 { margin-bottom: 4px; font-size: 25px; }
+.studio-desc { color: var(--muted); font-size: 13px; margin-bottom: 4px; }
+.file-input { border: 1px solid var(--line); border-radius: 4px; background: #f8f6ef; padding: 8px 10px; font-size: 12px; }
+.notes-list { display: grid; gap: 10px; margin-top: 8px; }
+.note-item { border-left: 3px solid var(--accent); background: var(--soft); padding: 10px 12px; border-radius: 0 4px 4px 0; }
+.note-item p { margin: 4px 0 0; white-space: pre-wrap; font-size: 13px; }
+.note-meta, .voice-meta { color: var(--muted); font-family: "Courier New", monospace; font-size: 11px; }
+
 @media (max-width: 820px) {
-  .workspace, .recall-grid { grid-template-columns: 1fr; }
+  .workspace, .recall-grid, .studio-grid { grid-template-columns: 1fr; }
   .text-columns { grid-template-columns: 1fr; }
   .search-box { grid-template-columns: 1fr; }
 }

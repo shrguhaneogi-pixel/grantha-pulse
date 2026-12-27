@@ -4,7 +4,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "GranthaPulse — Active Recall Reading Studio",
-  description: "A multilingual reading companion powered by six Sarvam AI products.",
+  description: "A multilingual reading companion powered by nine Sarvam AI products.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

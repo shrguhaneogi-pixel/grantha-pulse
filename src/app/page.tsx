@@ -19,16 +19,27 @@ type Grade = {
   next_review: string;
 };
 
+type MarginNote = {
+  id: string;
+  markdown: string;
+  language: string;
+  timestamp: string;
+};
+
 export default function Home() {
   const [tab, setTab] = useState("read");
   const [language, setLanguage] = useState("hi-IN");
   const [sampleId, setSampleId] = useState(sampleChapters[0].id);
   const [customText, setCustomText] = useState("");
+  const [docTitle, setDocTitle] = useState("");
   const [translatedText, setTranslatedText] = useState("");
   const [guide, setGuide] = useState<StudyGuide | null>(null);
   const [audio, setAudio] = useState("");
+  const [clonedAudio, setClonedAudio] = useState("");
+  const [clonedVoiceInfo, setClonedVoiceInfo] = useState("");
   const [answer, setAnswer] = useState("");
   const [grade, setGrade] = useState<Grade | null>(null);
+  const [notes, setNotes] = useState<MarginNote[]>([]);
   const [searchQuestion, setSearchQuestion] = useState("");
   const [searchAnswer, setSearchAnswer] = useState("");
   const [mode, setMode] = useState("formal");
@@ -37,8 +48,13 @@ export default function Home() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [recording, setRecording] = useState(false);
+  const [dictating, setDictating] = useState(false);
+  const [voiceFile, setVoiceFile] = useState<File | null>(null);
+  const [docFile, setDocFile] = useState<File | null>(null);
   const recorderRef = useRef<MediaRecorder | null>(null);
+  const dictateRecorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
+  const dictateChunksRef = useRef<Blob[]>([]);
 
   const selectedSample =
     sampleChapters.find((chapter) => chapter.id === sampleId) ??
@@ -210,6 +226,118 @@ export default function Home() {
     setRecording(false);
   }
 
+  async function parseDocument(useSample: boolean) {
+    const form = new FormData();
+    form.append("language", "en-IN");
+    if (useSample) {
+      form.append("use_sample", "true");
+    } else if (docFile) {
+      form.append("file", docFile, docFile.name);
+    } else {
+      throw new Error("Choose a PDF or image file first, or load the sample PDF.");
+    }
+    const result = await apiPost<{
+      markdown: string;
+      title: string;
+      pages: number;
+    }>("/api/doc-ai/parse", form);
+    setCustomText(result.markdown);
+    setDocTitle(`${result.title} (${result.pages} page${result.pages === 1 ? "" : "s"})`);
+    setTranslatedText("");
+    setGuide(null);
+    setTab("read");
+  }
+
+  async function startDictation() {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const recorder = new MediaRecorder(stream);
+      dictateChunksRef.current = [];
+      recorder.ondataavailable = (event) => {
+        if (event.data.size) dictateChunksRef.current.push(event.data);
+      };
+      recorder.onstop = async () => {
+        stream.getTracks().forEach((track) => track.stop());
+        const blob = new Blob(dictateChunksRef.current, {
+          type: recorder.mimeType || "audio/webm",
+        });
+        const form = new FormData();
+        form.append("audio", blob, "margin-note.webm");
+        form.append("language", language);
+        form.append(
+          "vocabulary",
+          JSON.stringify(guide?.key_terms ?? []),
+        );
+        try {
+          setBusy(true);
+          setError("");
+          const result = await apiPost<{ note_markdown: string }>(
+            "/api/dictate",
+            form,
+          );
+          if (result.note_markdown) {
+            setNotes((current) => [
+              {
+                id: `${Date.now()}`,
+                markdown: result.note_markdown,
+                language,
+                timestamp: new Date().toLocaleTimeString(),
+              },
+              ...current,
+            ]);
+          }
+        } catch (requestError) {
+          setError(
+            requestError instanceof Error
+              ? requestError.message
+              : "Margin note dictation failed.",
+          );
+        } finally {
+          setBusy(false);
+        }
+      };
+      dictateRecorderRef.current = recorder;
+      recorder.start();
+      setDictating(true);
+    } catch {
+      setError("Microphone access is unavailable.");
+    }
+  }
+
+  function stopDictation() {
+    if (dictateRecorderRef.current?.state === "recording") {
+      dictateRecorderRef.current.stop();
+    }
+    setDictating(false);
+  }
+
+  async function cloneAndNarrate(useSample: boolean) {
+    const summaryText =
+      guide && guide.digest.length > 0
+        ? guide.digest.join(" ")
+        : sourceText.slice(0, 650);
+    const form = new FormData();
+    form.append("text", summaryText);
+    form.append("language", language);
+    if (useSample) {
+      form.append("use_sample", "true");
+    } else if (voiceFile) {
+      form.append("audio", voiceFile, voiceFile.name);
+    } else {
+      throw new Error("Upload a reference voice clip or use the sample narrator.");
+    }
+    const result = await apiPost<{
+      audio_base64: string;
+      content_type: string;
+      voice_id: string;
+      cached_voice: boolean;
+    }>("/api/studio/voice-clone", form);
+    setClonedAudio(`data:${result.content_type};base64,${result.audio_base64}`);
+    setClonedVoiceInfo(
+      `${result.cached_voice ? "Cached sample voice" : "Cloned voice"} · ${result.voice_id.slice(0, 14)}…`,
+    );
+  }
+
   return (
     <main>
       <header className="topbar">
@@ -274,6 +402,7 @@ export default function Home() {
         {[
           ["read", "Read & Listen"],
           ["recall", "Voice & Active Recall"],
+          ["studio", "Docs, Dictate & Voice Studio"],
           ["connections", "Cross-Book Connections"],
         ].map(([id, label]) => (
           <button
@@ -292,10 +421,25 @@ export default function Home() {
           <article className="reading-column">
             <div className="section-heading">
               <div>
-                <p className="eyebrow">{selectedSample.author}</p>
-                <h2>{selectedSample.title}</h2>
+                <p className="eyebrow">
+                  {docTitle ? "Document AI import" : selectedSample.author}
+                </p>
+                <h2>{docTitle || selectedSample.title}</h2>
               </div>
               <span className="theme-tag">{selectedSample.theme}</span>
+            </div>
+            <div className="doc-quick-bar">
+              <button
+                className="button secondary"
+                type="button"
+                disabled={busy}
+                onClick={() => runAction(() => parseDocument(true))}
+              >
+                Load Sample PDF (Document AI)
+              </button>
+              <span className="doc-hint">
+                Parses a bundled 1-page PDF straight into the reader.
+              </span>
             </div>
             <label className="custom-label" htmlFor="custom-chapter">
               Or paste a custom chapter
@@ -303,7 +447,10 @@ export default function Home() {
             <textarea
               id="custom-chapter"
               value={customText}
-              onChange={(event) => setCustomText(event.target.value)}
+              onChange={(event) => {
+                setCustomText(event.target.value);
+                if (!event.target.value.trim()) setDocTitle("");
+              }}
               placeholder="Paste chapter text here"
               rows={4}
             />
@@ -491,6 +638,123 @@ export default function Home() {
               </p>
             )}
           </aside>
+        </section>
+      )}
+
+      {tab === "studio" && (
+        <section className="studio-grid content-width">
+          <article className="studio-card">
+            <p className="eyebrow">Document AI · sarvam-vision-v1</p>
+            <h2>Parse book PDF or page image</h2>
+            <p className="studio-desc">
+              Extract structured Markdown from a scanned page or PDF and load it directly into the reader so 105B, Mayura, Bulbul, Saaras, and Prism operate on it immediately.
+            </p>
+            <label className="custom-label" htmlFor="doc-upload">
+              Upload PDF, PNG, or JPEG
+            </label>
+            <input
+              id="doc-upload"
+              className="file-input"
+              type="file"
+              accept="application/pdf,image/png,image/jpeg,image/webp"
+              onChange={(event) => setDocFile(event.target.files?.[0] ?? null)}
+            />
+            <div className="guide-actions">
+              <button
+                className="button primary"
+                type="button"
+                disabled={busy || !docFile}
+                onClick={() => runAction(() => parseDocument(false))}
+              >
+                Parse uploaded file
+              </button>
+              <button
+                className="button secondary"
+                type="button"
+                disabled={busy}
+                onClick={() => runAction(() => parseDocument(true))}
+              >
+                1-Click Sample PDF
+              </button>
+            </div>
+          </article>
+
+          <article className="studio-card">
+            <p className="eyebrow">Dictate · dictate-v1</p>
+            <h2>Spoken margin notes</h2>
+            <p className="studio-desc">
+              Speak rough notes aloud. Active chapter key terms are passed as vocabulary so Dictate returns clean Markdown margin annotations.
+            </p>
+            <div className="record-controls">
+              <button
+                className={`record-button ${dictating ? "recording" : ""}`}
+                type="button"
+                onClick={dictating ? stopDictation : startDictation}
+                disabled={busy && !dictating}
+              >
+                {dictating ? "Stop dictation" : "Dictate margin note"}
+              </button>
+              <span>{dictating ? "Listening…" : `${guide?.key_terms.length ?? 0} terms loaded`}</span>
+            </div>
+            {notes.length > 0 ? (
+              <div className="notes-list">
+                {notes.map((note) => (
+                  <div className="note-item" key={note.id}>
+                    <span className="note-meta">
+                      {note.language} · {note.timestamp}
+                    </span>
+                    <p>{note.markdown}</p>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="placeholder">Pinned Markdown annotations will appear here.</p>
+            )}
+          </article>
+
+          <article className="studio-card studio-card-wide">
+            <p className="eyebrow">Content Studio · Instant Voice Cloning</p>
+            <h2>Narrate summary in a cloned voice</h2>
+            <p className="studio-desc">
+              Upload a short single-speaker reference clip (5–15s WAV/MP3) or use the bundled sample narrator to narrate the active chapter&apos;s 3-point digest in <strong>{language}</strong>. The sample narrator&apos;s <code>voice_id</code> is cached in memory to avoid recreating voices.
+            </p>
+            <label className="custom-label" htmlFor="voice-upload">
+              Optional custom reference clip (WAV/MP3)
+            </label>
+            <input
+              id="voice-upload"
+              className="file-input"
+              type="file"
+              accept="audio/wav,audio/mpeg,audio/mp3,audio/ogg,audio/flac"
+              onChange={(event) => setVoiceFile(event.target.files?.[0] ?? null)}
+            />
+            <div className="guide-actions">
+              <button
+                className="button primary"
+                type="button"
+                disabled={busy}
+                onClick={() => runAction(() => cloneAndNarrate(true))}
+              >
+                1-Click Sample Voice Clone
+              </button>
+              <button
+                className="button secondary"
+                type="button"
+                disabled={busy || !voiceFile}
+                onClick={() => runAction(() => cloneAndNarrate(false))}
+              >
+                Clone uploaded voice
+              </button>
+            </div>
+            {clonedVoiceInfo && (
+              <p className="voice-meta">{clonedVoiceInfo}</p>
+            )}
+            {clonedAudio && (
+              <audio className="audio-player" controls src={clonedAudio}>
+                Audio playback is unavailable.
+              </audio>
+            )}
+          </article>
         </section>
       )}
 

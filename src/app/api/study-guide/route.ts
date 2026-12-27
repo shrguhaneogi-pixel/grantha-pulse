@@ -1,6 +1,8 @@
 import {
   formatSarvamError,
+  getErrorStatus,
   getSarvamClient,
+  languageOptions,
   missingKeyResponse,
   readJsonObject,
   retry429,
@@ -47,6 +49,19 @@ function parseStudyGuideJson(raw: string): StudyGuidePayload {
   return { digest, questions, key_terms };
 }
 
+async function retryTransient<T>(operation: () => Promise<T>): Promise<T> {
+  try {
+    return await retry429(operation);
+  } catch (error) {
+    const status = getErrorStatus(error);
+    if (status === 402 || (status !== 502 && status !== 503)) {
+      throw error;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    return retry429(operation);
+  }
+}
+
 export async function POST(request: Request) {
   if (!process.env.SARVAM_API_KEY) return missingKeyResponse();
   const body = await readJsonObject(request);
@@ -54,6 +69,13 @@ export async function POST(request: Request) {
   const text = typeof body.text === "string" ? body.text.trim() : "";
   const language = typeof body.language === "string" ? body.language : "en-IN";
   if (!text) return Response.json({ error: "Chapter text is required" }, { status: 400 });
+
+  const langOption = languageOptions.find((opt) => opt.code === language);
+  const langLabel = langOption ? `${langOption.name} (${langOption.code})` : language;
+  const isIndic = language !== "en-IN";
+  const scriptRule = isIndic
+    ? `CRITICAL: Write EVERY string value in "digest", "questions", and "key_terms" (both "term" and "meaning") strictly in ${langLabel} using its native script. Do NOT write English sentences.`
+    : `Write all string values in clear English (${langLabel}).`;
 
   try {
     const client = getSarvamClient();
@@ -64,17 +86,16 @@ export async function POST(request: Request) {
       "/api/study-guide",
       language,
       () =>
-        retry429(async () => {
+        retryTransient(async () => {
           const response = await client.chat.completions({
             messages: [
               {
                 role: "system",
-                content:
-                  "You are a multilingual reading tutor. Return only valid JSON with no markdown fences.",
+                content: `You are a multilingual reading tutor. Return only valid JSON with no markdown fences. Keep JSON keys in English ("digest", "questions", "key_terms", "term", "meaning"). ${scriptRule}`,
               },
               {
                 role: "user",
-                content: `Create a study guide in ${language} from this chapter. Return exactly: {"digest":["three short points"],"questions":["three Socratic questions"],"key_terms":[{"term":"string","meaning":"string"}]}. Chapter:\n${text}`,
+                content: `Create a study guide in ${langLabel} from this chapter. ${scriptRule}\nReturn exactly: {"digest":["three short points"],"questions":["three Socratic questions"],"key_terms":[{"term":"string","meaning":"string"}]}.\n\nChapter:\n${text}`,
               },
             ],
             model: "sarvam-105b",
