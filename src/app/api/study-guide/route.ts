@@ -102,7 +102,7 @@ export async function POST(request: Request) {
             reasoning_effort: "low",
             max_tokens: 4096,
             stream: false,
-            response_format: { type: "json_object" },
+            temperature: 0.4,
           });
           const content = response.choices[0]?.message?.content;
           if (!content) throw new Error("Sarvam returned no study guide");
