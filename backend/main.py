@@ -26,6 +26,11 @@ Language = Literal[
     "or-IN",
 ]
 SAMPLE_DIRECTORY = Path(__file__).resolve().parent.parent / "data" / "samples"
+SAMPLE_PDFS = {
+    "meditations": SAMPLE_DIRECTORY / "meditations.pdf",
+    "panchatantra": SAMPLE_DIRECTORY / "panchatantra.pdf",
+    "gitanjali": SAMPLE_DIRECTORY / "gitanjali.pdf",
+}
 
 app = FastAPI(title="GranthaPulse API", version="0.1.0")
 settings = get_settings()
@@ -79,8 +84,8 @@ async def samples() -> list[dict[str, str]]:
 
 @app.get("/api/samples/{sample_id}.pdf")
 async def sample_pdf(sample_id: str) -> FileResponse:
-    pdf_path = SAMPLE_DIRECTORY / f"{sample_id}.pdf"
-    if sample_id not in {"meditations", "panchatantra", "gitanjali"} or not pdf_path.is_file():
+    pdf_path = SAMPLE_PDFS.get(sample_id)
+    if pdf_path is None or not pdf_path.is_file():
         raise HTTPException(status_code=404, detail="Sample PDF not found.")
     return FileResponse(pdf_path, media_type="application/pdf", filename=pdf_path.name)
 
