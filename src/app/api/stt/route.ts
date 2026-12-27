@@ -37,7 +37,11 @@ export async function POST(request: Request) {
       language,
       async () => {
         const multipart = new FormData();
-        multipart.append("file", file, file.name || "recall.webm");
+        // Strip codec parameters (e.g. "audio/webm;codecs=opus" -> "audio/webm")
+        // because Sarvam /speech-to-text rejects MIME strings with ";codecs=...".
+        const cleanType = (file.type || "").split(";")[0].trim().toLowerCase() || "audio/webm";
+        const cleanFile = new Blob([await file.arrayBuffer()], { type: cleanType });
+        multipart.append("file", cleanFile, file.name || "recall.webm");
         multipart.append("model", "saaras:v4");
         multipart.append("mode", mode);
         multipart.append("language_code", normalizeSarvamLanguage(language));
