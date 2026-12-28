@@ -1,6 +1,6 @@
 # GranthaPulse
 
-GranthaPulse is a zero-login, Vercel-native active-recall reading studio for the Sarvam AI Year-End Hackathon (Track 01: Read More Books), powered by **9 live Sarvam AI products** across **10 Indian languages plus `en-IN`**.
+GranthaPulse is a zero-login, Vercel-native active-recall reading studio for the Sarvam AI Year-End Hackathon (Track 01: Read More Books), powered by **11 live Sarvam AI products** across **10 Indian languages plus `en-IN`**.
 
 Live production: `https://granthapulse.vercel.app`
 
@@ -21,7 +21,12 @@ Without `SARVAM_API_KEY`, the interface and health endpoint remain available. Li
 
 | Variable | Required | Purpose |
 | --- | --- | --- |
-| `SARVAM_API_KEY` | Live demo | Sarvam SDK (`sarvamai`), Prism REST, and Token Factory OpenAI-compatible client |
+| `SARVAM_API_KEY` | Live demo | Sarvam SDK (`sarvamai`), Managed Agents (`@sarvam/managed-agents`), Prism REST, and Token Factory OpenAI-compatible client |
+| `SARVAM_VOICE_AGENT_ID` | Voice Agents | App ID for the Sarvam Voice Agents Socratic recall tutor |
+| `SARVAM_ORG_ID` | Voice Agents | Organization ID required by `@sarvam/voice-agents-sdk` app-runtime URL |
+| `SARVAM_WORKSPACE_ID` | Voice Agents | Workspace ID required by `@sarvam/voice-agents-sdk` app-runtime URL |
+| `SARVAM_VOICE_API_KEY` | Voice Agents (optional override) | Dedicated `X-API-Key` for `apps.sarvam.ai` if different from `SARVAM_API_KEY` |
+| `SARVAM_COWORK_AGENT_ID` | Optional | Reuse a specific Managed Agent ID instead of auto-creating/caching `GranthaPulse Study Coach` |
 
 ## Supported languages
 
@@ -48,7 +53,7 @@ Visiting `/` launches the minimal 3D India Gate experience (Light/Dark celestial
 
 To swap the procedural monument for a custom hosted GLB model, set `ASSETS.indiaGateGlb` in `src/components/landing/config/assets.ts` to the model URL (for example `"/landing/india-gate.glb"`). `GLTFLoader` is dynamically imported only when `indiaGateGlb` is non-null.
 
-## Product matrix (9/11 Live Sarvam AI Products)
+## Product matrix (11/11 Live Sarvam AI Products)
 
 | # | Product | Status | Route |
 | --- | --- | --- | --- |
@@ -61,6 +66,8 @@ To swap the procedural monument for a custom hosted GLB model, set `ASSETS.india
 | 7 | Document AI | Live | `POST /api/doc-ai/parse` |
 | 8 | Dictate | Live | `POST /api/dictate` |
 | 9 | Content Studio (Voice Cloning) | Live | `POST /api/studio/voice-clone` |
+| 10 | Voice Agents | Live | `GET /api/voice-agent/orgs/[orgId]/workspaces/[workspaceId]/apps/[appId]/url` |
+| 11 | Cowork / Managed Agents | Live | `POST /api/cowork/digest` |
 
 ## Verification
 

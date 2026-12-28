@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import EngineInspector, {
   type InspectorEvent,
 } from "@/components/EngineInspector";
+import { MarkdownPlan } from "@/components/MarkdownPlan";
+import { VoiceRecallCall } from "@/components/VoiceRecallCall";
 import { sampleChapters } from "@/data/samples";
 import {
   languageOptions,
@@ -67,6 +69,8 @@ export function GranthaStudio({ initialLanguage }: GranthaStudioProps) {
   const [answer, setAnswer] = useState("");
   const [grade, setGrade] = useState<Grade | null>(null);
   const [notes, setNotes] = useState<MarginNote[]>([]);
+  const [coworkPlan, setCoworkPlan] = useState("");
+  const [coworkMeta, setCoworkMeta] = useState("");
   const [searchQuestion, setSearchQuestion] = useState("");
   const [searchAnswer, setSearchAnswer] = useState("");
   const [mode, setMode] = useState("formal");
@@ -375,6 +379,44 @@ export function GranthaStudio({ initialLanguage }: GranthaStudioProps) {
     );
   }
 
+  async function compileRetentionPlan() {
+    const result = await apiPost<{
+      session_id: string;
+      agent_id: string;
+      plan_markdown: string;
+      status: string;
+    }>("/api/cowork/digest", {
+      chapterTitle: docTitle || selectedSample.title,
+      digest: guide?.digest ?? [sourceText.slice(0, 500)],
+      keyTerms: guide?.key_terms ?? [],
+      prismResults: grade
+        ? {
+            selected_level: grade.selected_level,
+            next_review: grade.next_review,
+          }
+        : undefined,
+      marginNotes: notes.map((note) => note.markdown),
+      language,
+    });
+    setCoworkPlan(result.plan_markdown);
+    setCoworkMeta(
+      `Agent ${result.agent_id.slice(0, 14)}… · Session ${result.session_id.slice(0, 14)}…`,
+    );
+  }
+
+  function downloadRetentionPlan() {
+    if (!coworkPlan) return;
+    const blob = new Blob([coworkPlan], { type: "text/markdown;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `granthapulse-retention-plan-${language}.md`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  }
+
   return (
     <main>
       <header className="topbar">
@@ -677,6 +719,12 @@ export function GranthaStudio({ initialLanguage }: GranthaStudioProps) {
               </p>
             )}
           </aside>
+          <VoiceRecallCall
+            chapterTitle={docTitle || selectedSample.title}
+            chapterExcerpt={sourceText}
+            language={language}
+            onLogEvent={(event) => setEvents((current) => [event, ...current])}
+          />
         </section>
       )}
 
@@ -839,6 +887,47 @@ export function GranthaStudio({ initialLanguage }: GranthaStudioProps) {
           )}
         </section>
       )}
+
+      <section className="cowork-section content-width">
+        <article className="cowork-card">
+          <div className="cowork-header">
+            <div>
+              <p className="eyebrow">Cowork / Managed Agents</p>
+              <h2>Reading Coach (Cowork)</h2>
+            </div>
+            <div className="cowork-actions">
+              <button
+                className="button primary"
+                type="button"
+                disabled={busy}
+                onClick={() => runAction(compileRetentionPlan)}
+              >
+                {busy ? "Compiling…" : "Compile Retention Plan"}
+              </button>
+              {coworkPlan && (
+                <button
+                  className="button secondary"
+                  type="button"
+                  onClick={downloadRetentionPlan}
+                >
+                  Download .md
+                </button>
+              )}
+            </div>
+          </div>
+          <p className="studio-desc">
+            Runs a persistent Sarvam Managed Agent (<code>GranthaPulse Study Coach</code>) to compile a 3-section Reading Retention Plan &amp; spaced-review schedule in <strong>{language}</strong> using your active chapter, digest, key terms, Prism mastery score, and margin notes.
+          </p>
+          {coworkMeta && <p className="voice-meta">{coworkMeta}</p>}
+          {coworkPlan ? (
+            <MarkdownPlan markdown={coworkPlan} />
+          ) : (
+            <p className="placeholder">
+              Click &ldquo;Compile Retention Plan&rdquo; to generate a downloadable Markdown study schedule.
+            </p>
+          )}
+        </article>
+      </section>
 
       <section className="inspector-section content-width">
         <EngineInspector events={events} />
