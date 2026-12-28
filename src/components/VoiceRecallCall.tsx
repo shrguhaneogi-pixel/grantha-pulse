@@ -84,6 +84,7 @@ export function VoiceRecallCall({
     unmute: () => void;
   } | null>(null);
   const callStartedAtRef = useRef<number>(0);
+  const stoppingOnErrorRef = useRef<boolean>(false);
 
   useEffect(() => {
     return () => {
@@ -164,6 +165,8 @@ export function VoiceRecallCall({
       const initialLanguageName =
         LANGUAGE_TO_SARVAM_NAME[language] ?? "English";
 
+      stoppingOnErrorRef.current = false;
+
       const agent = new ConversationAgent({
         apiKey: "",
         baseUrl: "/api/voice-agent/",
@@ -178,7 +181,9 @@ export function VoiceRecallCall({
           interaction_type: InteractionType.CALL,
           input_sample_rate: 16000,
           output_sample_rate: 16000,
-          initial_language_name: initialLanguageName as never,
+          initial_language_name: initialLanguageName as NonNullable<
+            ConstructorParameters<typeof ConversationAgent>[0]["config"]["initial_language_name"]
+          >,
           agent_variables: {
             chapter_title: chapterTitle,
             chapter_excerpt: chapterExcerpt.slice(0, 1500),
@@ -198,6 +203,10 @@ export function VoiceRecallCall({
           );
         },
         endCallback: async () => {
+          if (stoppingOnErrorRef.current) {
+            stoppingOnErrorRef.current = false;
+            return;
+          }
           setCallState("IDLE");
           setMuted(false);
           agentRef.current = null;
@@ -231,7 +240,9 @@ export function VoiceRecallCall({
       const current = agentRef.current;
       agentRef.current = null;
       if (current) {
+        stoppingOnErrorRef.current = true;
         await current.stop().catch(() => {});
+        stoppingOnErrorRef.current = false;
       }
       const message =
         error instanceof Error

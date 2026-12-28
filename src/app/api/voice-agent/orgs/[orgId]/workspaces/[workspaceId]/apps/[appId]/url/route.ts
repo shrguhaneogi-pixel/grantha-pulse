@@ -38,11 +38,22 @@ export async function GET(
     reqUrl.searchParams.get("interaction_type") || "call";
   const version = reqUrl.searchParams.get("version");
 
+  const makeErrorTelemetry = () => ({
+    product: "Voice Agents",
+    model: "sarvam-voice-agent",
+    endpoint: "/api/voice-agent/orgs/.../url",
+    latency_ms: 0,
+    language,
+    status: "error" as const,
+    timestamp: new Date().toISOString(),
+  });
+
   if (!apiKey) {
     return Response.json(
       {
         error:
           "SARVAM_API_KEY (or SARVAM_VOICE_API_KEY) is not configured for Voice Agents.",
+        telemetry: makeErrorTelemetry(),
       },
       { status: 503 },
     );
@@ -53,6 +64,7 @@ export async function GET(
       {
         error:
           "SARVAM_VOICE_AGENT_ID is not configured. Add it to .env.local and Vercel environment variables.",
+        telemetry: makeErrorTelemetry(),
       },
       { status: 503 },
     );
@@ -80,15 +92,7 @@ export async function GET(
       {
         error: `Voice Agents runtime requires ${missing.join(" and ")} (required by @sarvam/voice-agents-sdk app-runtime URL).`,
         missing,
-        telemetry: {
-          product: "Voice Agents",
-          model: "sarvam-voice-agent",
-          endpoint: "/api/voice-agent/orgs/.../url",
-          latency_ms: 0,
-          language,
-          status: "error" as const,
-          timestamp: new Date().toISOString(),
-        },
+        telemetry: makeErrorTelemetry(),
       },
       { status: 503 },
     );
