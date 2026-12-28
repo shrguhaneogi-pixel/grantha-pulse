@@ -138,15 +138,13 @@ export function IndiaMapOverlay({
   const activeHoverStroke = isDark ? "#f6ca82" : "#b84320";
   const labelColor = isDark ? "rgba(235, 218, 194, 0.78)" : "rgba(66, 44, 30, 0.76)";
 
-  // Render active non-hovered states before hovered state so hovered glow stays cleanly on top
+  // Keep interactive state paths in a stable DOM order so reordering on hover/focus
+  // never moves a <path> between pointerdown and pointerup (which drops click events).
   const inactiveStates = projectedStates.filter((s) => !s.region);
   const activeStates = projectedStates.filter((s) => s.region);
-  const orderedActiveStates = effectiveHoveredState
-    ? [
-        ...activeStates.filter((s) => s.name !== effectiveHoveredState),
-        ...activeStates.filter((s) => s.name === effectiveHoveredState),
-      ]
-    : activeStates;
+  const hoveredStateData = effectiveHoveredState
+    ? (activeStates.find((s) => s.name === effectiveHoveredState) ?? null)
+    : null;
 
   return (
     <div
@@ -227,9 +225,9 @@ export function IndiaMapOverlay({
             ))}
           </g>
 
-          {/* 10 Highlighted Active States */}
+          {/* 10 Highlighted Active States (stable DOM order for reliable click/tap handling) */}
           <g>
-            {orderedActiveStates.map((st) => {
+            {activeStates.map((st) => {
               const region = st.region!;
               const isHovered = effectiveHoveredState === st.name;
               return (
@@ -245,12 +243,8 @@ export function IndiaMapOverlay({
                   stroke={isHovered ? activeHoverStroke : activeStroke}
                   strokeWidth={isHovered ? 2.4 : 1.5}
                   strokeLinejoin="round"
-                  filter={isHovered ? "url(#gp-hover-glow)" : "url(#gp-active-glow)"}
-                  className="outline-none transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] focus-visible:stroke-[3]"
-                  style={{
-                    transform: isHovered ? "translateY(-3px)" : "translateY(0px)",
-                    transformOrigin: `${st.centroid[0]}px ${st.centroid[1]}px`,
-                  }}
+                  filter="url(#gp-active-glow)"
+                  className="outline-none transition-colors duration-200 focus-visible:stroke-[3]"
                   onPointerEnter={() => setHoveredState(st.name)}
                   onPointerLeave={() =>
                     setHoveredState((curr) => (curr === st.name ? null : curr))
@@ -270,6 +264,24 @@ export function IndiaMapOverlay({
               );
             })}
           </g>
+
+          {/* Non-interactive hovered state elevation layer so glow always renders above neighbors */}
+          {hoveredStateData && (
+            <g pointerEvents="none" aria-hidden="true">
+              <path
+                d={hoveredStateData.d}
+                fill={activeHoverFill}
+                stroke={activeHoverStroke}
+                strokeWidth={2.4}
+                strokeLinejoin="round"
+                filter="url(#gp-hover-glow)"
+                style={{
+                  transform: "translateY(-3px)",
+                  transformOrigin: `${hoveredStateData.centroid[0]}px ${hoveredStateData.centroid[1]}px`,
+                }}
+              />
+            </g>
+          )}
 
           {/* Quiet minimal English state labels (smoothly fade out when that state is hovered) */}
           <g pointerEvents="none" aria-hidden="true">
