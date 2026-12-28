@@ -19,7 +19,7 @@ export function CelestialToggles({
 
   return (
     <div
-      className={`fixed inset-x-0 top-1/2 -translate-y-1/2 z-20 flex items-center justify-between px-4 sm:px-8 md:px-14 lg:px-20 pointer-events-none transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+      className={`fixed inset-x-0 top-[16%] sm:top-1/2 sm:-translate-y-1/2 z-20 flex items-center justify-between px-6 sm:px-8 md:px-14 lg:px-20 pointer-events-none transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
         visible ? "opacity-100 scale-100" : "opacity-0 scale-[0.88]"
       }`}
       aria-hidden={!visible}

@@ -91,17 +91,21 @@ export function IndiaMapOverlay({
     onClose();
   }, [onClose]);
 
-  // Escape key closes overlay cleanly back to the pedestal
+  // Escape key closes overlay cleanly back to the pedestal.
+  // Keep listener attached and inspect committed aria-hidden to avoid any
+  // commit-to-effect race if Escape is pressed the instant the map opens.
   useEffect(() => {
-    if (!open) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
+      if (
+        e.key === "Escape" &&
+        overlayRef.current?.getAttribute("aria-hidden") === "false"
+      ) {
         handleClose();
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open, handleClose]);
+  }, [handleClose]);
 
   useEffect(() => {
     return () => {
@@ -149,16 +153,22 @@ export function IndiaMapOverlay({
   return (
     <div
       ref={overlayRef}
-      role="dialog"
-      aria-modal="true"
+      role={open ? "dialog" : undefined}
+      aria-modal={open ? true : undefined}
       aria-hidden={!open}
       aria-label="India language atlas"
       data-testid="india-map-overlay"
-      className={`fixed inset-0 z-50 flex items-center justify-center overflow-hidden transition-opacity duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+      className={`fixed inset-0 z-50 flex items-center justify-center overflow-hidden ${
         open
-          ? "opacity-100 pointer-events-auto gp-hide-cursor"
-          : "opacity-0 pointer-events-none"
+          ? "pointer-events-auto gp-hide-cursor opacity-100"
+          : "pointer-events-none opacity-0"
       } ${isDark ? "gp-map-bg-dark" : "gp-map-bg-light"}`}
+      style={{
+        visibility: open ? "visible" : "hidden",
+        transition: open
+          ? "opacity 500ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0ms linear 0ms"
+          : "opacity 500ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0ms linear 500ms",
+      }}
     >
       {/* Minimal translucent close button in top-right corner */}
       <button

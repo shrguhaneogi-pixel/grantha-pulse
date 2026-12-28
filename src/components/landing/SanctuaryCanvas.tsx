@@ -64,6 +64,8 @@ export function SanctuaryCanvas({
   const mountRef = useRef<HTMLDivElement | null>(null);
   const themeRef = useRef<ThemeMode>(theme);
   const mapOpenRef = useRef<boolean>(mapOpen);
+  const prevMapOpenRef = useRef<boolean>(mapOpen);
+  const bookClickResetSeqRef = useRef<number>(0);
   const onScrollProgressRef = useRef(onScrollProgress);
   const onBookOpenStartRef = useRef(onBookOpenStart);
   const onBookOpenCompleteRef = useRef(onBookOpenComplete);
@@ -73,6 +75,10 @@ export function SanctuaryCanvas({
     themeRef.current = theme;
   }, [theme]);
   useEffect(() => {
+    if (prevMapOpenRef.current && !mapOpen) {
+      bookClickResetSeqRef.current += 1;
+    }
+    prevMapOpenRef.current = mapOpen;
     mapOpenRef.current = mapOpen;
   }, [mapOpen]);
   useEffect(() => {
@@ -141,9 +147,15 @@ export function SanctuaryCanvas({
       140,
     );
     const initialNarrow = window.innerWidth < 768;
-    const initCam = evaluateJourneyCamera(0, initialNarrow);
+    const initCam = evaluateJourneyCamera(0, initialNarrow, window.innerWidth / Math.max(1, window.innerHeight));
     camera.position.set(initCam.position.x, initCam.position.y, initCam.position.z);
     camera.lookAt(initCam.target.x, initCam.target.y, initCam.target.z);
+
+    // Scale exterior fog proportionally so portrait mobile pullback stays crisp on frame 0
+    fog.density =
+      0.0145 *
+      Math.min(1, 30.5 / Math.max(30.5, initCam.position.z)) *
+      (themeRef.current === "light" ? 0.92 : 1.15);
 
     // --- Lighting Rig ---
     const hemiLight = new THREE.HemisphereLight(
@@ -242,6 +254,17 @@ export function SanctuaryCanvas({
     let isHovered = false;
     let bookClickActive = false;
     let bookClickElapsed = 0;
+    let bookOpenFired = false;
+    let seenResetSeq = bookClickResetSeqRef.current;
+
+    const syncBookClickReset = () => {
+      if (seenResetSeq !== bookClickResetSeqRef.current) {
+        seenResetSeq = bookClickResetSeqRef.current;
+        bookClickActive = false;
+        bookClickElapsed = 0;
+        bookOpenFired = false;
+      }
+    };
     let lastPointerCheck = 0;
     let elapsed = 0;
     let lastNow = performance.now();
@@ -274,6 +297,7 @@ export function SanctuaryCanvas({
     };
 
     const updatePointerRaycast = (clientX: number, clientY: number) => {
+      syncBookClickReset();
       pointerNdc.x = (clientX / window.innerWidth) * 2 - 1;
       pointerNdc.y = -(clientY / window.innerHeight) * 2 + 1;
 
@@ -305,12 +329,14 @@ export function SanctuaryCanvas({
     };
 
     const onPointerClick = (e: MouseEvent) => {
+      syncBookClickReset();
       if (mapOpenRef.current || bookClickActive) return;
       if (scrollCurrent < 0.72) return;
       const hit = updatePointerRaycast(e.clientX, e.clientY);
       if (hit) {
         bookClickActive = true;
         bookClickElapsed = 0;
+        bookOpenFired = false;
         isHovered = false;
         renderer.domElement.style.cursor = "default";
         onBookHoverChangeRef.current?.(false);
@@ -373,11 +399,10 @@ export function SanctuaryCanvas({
       lastNow = now;
       elapsed += dt;
 
-      // Reset click-in zoom state seamlessly once map overlay closes
-      if (!mapOpenRef.current && bookClickActive && bookClickElapsed > 0.72) {
-        bookClickActive = false;
-        bookClickElapsed = 0;
-      }
+      // Immediately reset book click transition on any mapOpen true -> false edge
+      // (tracked via sequence counter so fast open+close between frames is never missed).
+      syncBookClickReset();
+      const isMapOpen = mapOpenRef.current;
 
       // Single frame-rate-independent damped scroll progress (1 - Math.exp(-5.5 * dt))
       const scrollAlpha = dampFactor(5.5, dt);
@@ -441,19 +466,25 @@ export function SanctuaryCanvas({
 
       // Evaluate camera trajectory along scroll progress
       const narrow = window.innerWidth < 768;
-      const kf = evaluateJourneyCamera(scrollCurrent, narrow);
+      const aspect = window.innerWidth / Math.max(1, window.innerHeight);
+      const kf = evaluateJourneyCamera(scrollCurrent, narrow, aspect);
       _desiredPos.set(kf.position.x, kf.position.y, kf.position.z);
       _desiredTarget.set(kf.target.x, kf.target.y, kf.target.z);
 
       // Subtle camera lean-in toward glowing cover on click
-      if (bookClickActive) {
+      if (bookClickActive && !bookOpenFired) {
         bookClickElapsed += dt;
         const lean = smoothstep(0, 0.52, bookClickElapsed);
         _desiredPos.lerp(_lookTarget.set(0, 2.75, SANCTUARY_Z + 2.55), lean);
         _desiredTarget.lerp(_lookTarget.set(0, 2.48, SANCTUARY_Z), lean);
-        if (bookClickElapsed >= 0.48 && !mapOpenRef.current) {
+        if (bookClickElapsed >= 0.48) {
+          bookOpenFired = true;
           onBookOpenCompleteRef.current();
         }
+      } else if (bookClickActive && !isMapOpen) {
+        // Hold leaned-in pose while React commits mapOpen = true
+        _desiredPos.set(0, 2.75, SANCTUARY_Z + 2.55);
+        _desiredTarget.set(0, 2.48, SANCTUARY_Z);
       }
 
       // Smoothly damp camera position, look target, and FOV
@@ -474,11 +505,14 @@ export function SanctuaryCanvas({
         archShadowVeil.visible = veilOpacity > 0.01;
       }
 
-      // Slightly thicken fog inside tunnel transition for atmospheric chiaroscuro depth
+      // Slightly thicken fog inside tunnel transition for atmospheric chiaroscuro depth;
+      // scale exterior fog down proportionally when pulled back on tall portrait mobile screens
+      // so the sandstone facade remains crisp instead of washed out.
       const tunnelPeak =
         smoothstep(0.38, 0.54, scrollCurrent) * (1 - smoothstep(0.58, 0.78, scrollCurrent));
+      const exteriorDistScale = Math.min(1, 30.5 / Math.max(30.5, camera.position.z));
       fog.density =
-        THREE.MathUtils.lerp(0.0145, 0.032, tunnelPeak) *
+        THREE.MathUtils.lerp(0.0145 * exteriorDistScale, 0.032, tunnelPeak) *
         THREE.MathUtils.lerp(1.15, 0.92, lightMix);
 
       // Update floating GranthaPulse book, hover ring, volumetric shaft, dust motes

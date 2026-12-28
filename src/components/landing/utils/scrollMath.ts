@@ -74,11 +74,16 @@ export function computeScrollProgress(
 export function evaluateJourneyCamera(
   rawProgress: number,
   isNarrowViewport = false,
+  viewportAspect?: number,
 ): CameraKeyframeState {
   const p = clamp(rawProgress, 0, 1);
-  // Pull slightly back on portrait/mobile screens so the full monument & flanks fit cleanly
-  const startZ = isNarrowViewport ? 38.5 : 30.5;
-  const startY = isNarrowViewport ? 5.6 : 5.3;
+  // Pull back on portrait/mobile screens so the full monument width (terrace ±7.6 units) fits unclipped
+  const portraitStartZ =
+    viewportAspect && viewportAspect > 0 && viewportAspect < 1
+      ? clamp(8.4 / (Math.tan((38 * Math.PI) / 360) * viewportAspect), 38.5, 64)
+      : 38.5;
+  const startZ = isNarrowViewport ? portraitStartZ : 30.5;
+  const startY = isNarrowViewport ? 5.9 : 5.3;
 
   // Sanctuary pedestal sits at z = -22.0, book center at y = 2.55
   if (p <= 0.44) {
