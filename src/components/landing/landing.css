@@ -1,0 +1,213 @@
+/* Scoped styles for the GranthaPulse 3D India Gate landing page.
+   Intentionally avoids unscoped resets so globals.css and GranthaStudio remain unaffected. */
+
+html.gp-landing-active,
+html.gp-landing-active body {
+  overflow-x: hidden;
+  background-color: #f4dec3;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html.gp-landing-active.dark,
+html.gp-landing-active.dark body {
+  background-color: #0d0a08;
+}
+
+html.gp-landing-active::-webkit-scrollbar,
+html.gp-landing-active body::-webkit-scrollbar {
+  width: 0px;
+  height: 0px;
+}
+
+.gp-landing-root {
+  font-family: var(--font-cormorant-garamond), "Cormorant Garamond", Georgia, serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Banding-free multi-stop theme backdrops (800ms eased cross-fade) */
+.gp-landing-root .gp-backdrop-light {
+  background-color: #f4dec3;
+  background-image:
+    radial-gradient(ellipse 92% 78% at 14% 12%, rgba(253, 251, 245, 0.92) 0%, rgba(244, 222, 195, 0.48) 46%, rgba(217, 155, 120, 0) 78%),
+    radial-gradient(ellipse 72% 58% at 88% 82%, rgba(253, 251, 245, 0.88) 0%, rgba(244, 222, 195, 0.25) 54%, rgba(244, 222, 195, 0) 84%),
+    radial-gradient(ellipse 68% 52% at 48% 0%, rgba(217, 155, 120, 0.58) 0%, rgba(217, 155, 120, 0.16) 44%, rgba(217, 155, 120, 0) 76%),
+    linear-gradient(158deg, #f4dec3 0%, #fdfbf5 42%, #f4dec3 74%, #d99b78 100%);
+}
+
+.gp-landing-root .gp-backdrop-dark {
+  background-color: #0d0a08;
+  background-image:
+    radial-gradient(ellipse 72% 56% at 50% -4%, rgba(158, 94, 62, 0.92) 0%, rgba(114, 63, 40, 0.52) 34%, rgba(36, 22, 16, 0.12) 66%, rgba(13, 10, 8, 0) 90%),
+    radial-gradient(ellipse 88% 68% at 18% 88%, rgba(36, 22, 16, 0.72) 0%, rgba(13, 10, 8, 0) 72%),
+    radial-gradient(ellipse 84% 64% at 82% 84%, rgba(36, 22, 16, 0.68) 0%, rgba(13, 10, 8, 0) 74%),
+    linear-gradient(180deg, #241610 0%, #150e0a 52%, #0d0a08 100%);
+}
+
+.gp-landing-root .gp-theme-fade {
+  transition: opacity 800ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Circular feathered radial crop to erase square image edges & corner mark */
+.gp-landing-root .gp-celestial-mask {
+  -webkit-mask-image: radial-gradient(circle closest-side at 50% 50%, #000 66%, rgba(0, 0, 0, 0.72) 80%, rgba(0, 0, 0, 0.22) 92%, transparent 100%);
+  mask-image: radial-gradient(circle closest-side at 50% 50%, #000 66%, rgba(0, 0, 0, 0.72) 80%, rgba(0, 0, 0, 0.22) 92%, transparent 100%);
+}
+
+@keyframes gp-sun-halo {
+  0%,
+  100% {
+    opacity: 0.72;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.96;
+    transform: scale(1.07);
+  }
+}
+
+@keyframes gp-moon-halo {
+  0%,
+  100% {
+    opacity: 0.62;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.92;
+    transform: scale(1.07);
+  }
+}
+
+.gp-landing-root .gp-sun-glow-active {
+  animation: gp-sun-halo 4.8s ease-in-out infinite;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(255, 220, 140, 0.62) 0%, rgba(235, 162, 72, 0.32) 28%, rgba(217, 128, 56, 0.12) 48%, rgba(217, 128, 56, 0) 68%);
+}
+
+.gp-landing-root .gp-moon-glow-active {
+  animation: gp-moon-halo 5.4s ease-in-out infinite;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(236, 232, 220, 0.36) 0%, rgba(188, 200, 222, 0.2) 28%, rgba(140, 154, 180, 0.08) 46%, rgba(140, 154, 180, 0) 68%);
+}
+
+/* Map Overlay theme surfaces */
+.gp-landing-root .gp-map-bg-light {
+  background-color: #f6f0e4;
+  background-image:
+    radial-gradient(ellipse 80% 70% at 50% 42%, rgba(253, 251, 245, 0.94) 0%, rgba(244, 234, 216, 0.85) 56%, rgba(226, 209, 184, 0.92) 100%);
+}
+
+.gp-landing-root .gp-map-bg-dark {
+  background-color: #0e0b09;
+  background-image:
+    radial-gradient(ellipse 78% 68% at 50% 38%, rgba(42, 27, 20, 0.82) 0%, rgba(20, 14, 11, 0.96) 58%, rgba(11, 8, 6, 1) 100%);
+}
+
+/* Hide native cursor inside the interactive map overlay on fine pointer devices */
+@media (hover: hover) and (pointer: fine) {
+  .gp-landing-root .gp-hide-cursor,
+  .gp-landing-root .gp-hide-cursor * {
+    cursor: none !important;
+  }
+}
+
+/* Optical liquid glass cursor (pure CSS optics — zero SVG feDisplacementMap) */
+.gp-landing-root .gp-glass-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  transform: translate3d(-200px, -200px, 0);
+  will-change: transform;
+}
+
+.gp-landing-root .gp-glass-surface {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  overflow: hidden;
+  backdrop-filter: blur(14px) saturate(190%);
+  -webkit-backdrop-filter: blur(14px) saturate(190%);
+  transition:
+    padding 280ms cubic-bezier(0.16, 1, 0.3, 1),
+    min-width 280ms cubic-bezier(0.16, 1, 0.3, 1),
+    min-height 280ms cubic-bezier(0.16, 1, 0.3, 1),
+    background 280ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 280ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 280ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.gp-landing-root .gp-glass-surface::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 90% 65% at 32% 18%,
+    rgba(255, 255, 255, 0.72) 0%,
+    rgba(255, 240, 212, 0.24) 38%,
+    transparent 70%
+  );
+  opacity: 0.85;
+}
+
+.gp-landing-root .gp-glass-surface::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.78),
+    inset 0 -2px 5px rgba(201, 90, 52, 0.16);
+}
+
+.gp-landing-root .gp-glass-light {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 252, 246, 0.56) 0%,
+    rgba(255, 244, 224, 0.34) 55%,
+    rgba(224, 164, 88, 0.18) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.76);
+  box-shadow:
+    0 10px 28px rgba(48, 28, 16, 0.16),
+    0 2px 6px rgba(201, 90, 52, 0.14),
+    0 0 0 0.5px rgba(224, 164, 88, 0.42);
+  color: #2b1810;
+}
+
+.gp-landing-root .gp-glass-dark {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 245, 228, 0.18) 0%,
+    rgba(224, 164, 88, 0.14) 58%,
+    rgba(201, 90, 52, 0.18) 100%
+  );
+  border: 1px solid rgba(244, 214, 168, 0.58);
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.48),
+    0 2px 10px rgba(224, 164, 88, 0.2),
+    0 0 0 0.5px rgba(255, 255, 255, 0.22);
+  color: #fdf6ea;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gp-landing-root .gp-sun-glow-active,
+  .gp-landing-root .gp-moon-glow-active {
+    animation: none;
+  }
+  .gp-landing-root .gp-theme-fade,
+  .gp-landing-root .gp-glass-surface {
+    transition-duration: 120ms;
+  }
+}
