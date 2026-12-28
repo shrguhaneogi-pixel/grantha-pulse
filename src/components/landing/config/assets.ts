@@ -7,8 +7,8 @@
  */
 export const ASSETS = {
   indiaGateGlb: null as string | null,
-  sunImage: "/landing/Sun_bf90ca8e.png",
-  moonImage: "/landing/Moon_746da25d.png",
+  sunImage: "/landing/Sun_bf90ca8e.webp",
+  moonImage: "/landing/Moon_746da25d.webp",
 } as const;
 
 export type ThemeMode = "light" | "dark";
