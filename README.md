@@ -28,11 +28,12 @@ GranthaPulse turns reading into a guided learning loop: read a chapter, translat
 
 ### 2. Read, translate, and listen
 
-- Read bundled public-domain excerpts from Marcus Aurelius, Panchatantra, and Rabindranath Tagore.
+- Read **12 curated public-domain works** across 5 collections (*Indian Philosophy*, *Fables & Wit*, *Poetry & Aesthetics*, *World Classics*, and *Science & Curiosity*) with collection filter chips, instant search, and *Read Next* links.
 - Paste a custom chapter or excerpt.
 - Translate side by side in formal, colloquial, or code-mixed tone.
 - Switch transliteration between native script, Roman script, or fully native text.
 - Generate narration with Bulbul.
+- Keep your **Personal Bookshelf** locally under `granthapulse.shelf.v1` in `localStorage` (Prism mastery badges, next review dates, Dictate margin notes, Cowork plans, and `(chapterId, language)` caches for translations and study guides).
 
 ### 3. Practice active recall
 
@@ -191,13 +192,14 @@ src/
 │   ├── EngineInspector.tsx   # Live telemetry
 │   └── VoiceRecallCall.tsx   # Voice Agents client
 ├── data/
-│   └── samples.ts            # Bundled reading chapters
+│   └── samples.ts            # 12 curated public-domain works across 5 collections
 └── lib/
     ├── languages.ts          # Shared language codes
-    └── sarvam.ts             # Shared SDK, retry, and telemetry helpers
+    ├── sarvam.ts             # Shared SDK, retry, and telemetry helpers
+    └── shelfStore.ts         # SSR-safe localStorage shelf (granthapulse.shelf.v1)
 public/
 ├── landing/                  # Celestial and landing assets
-├── samples/                  # Sample PDF and WAV
+├── samples/                  # 3 sample PDFs and reference WAV
 └── screenshots/              # README preview
 scripts/
 └── record-live-demo.mjs      # Live demo capture workflow
@@ -234,8 +236,10 @@ npm run build
 
 The repository includes one-click test files:
 
-- `public/samples/sample-chapter.pdf`
-- `public/samples/sample-voice.wav`
+- `public/samples/sample-chapter.pdf` (*Sadhana* excerpt)
+- `public/samples/panchatantra-fable.pdf` (*The Lion Makers*)
+- `public/samples/karma-yoga-notes.pdf` (*Karma Yoga* lecture notes)
+- `public/samples/sample-voice.wav` (reference WAV for Voice Cloning)
 
 They are useful for Document AI and Voice Cloning flows without additional setup.
 
