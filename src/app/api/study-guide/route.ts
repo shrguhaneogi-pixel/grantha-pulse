@@ -1,3 +1,4 @@
+import type { SarvamAI } from "sarvamai";
 import {
   formatSarvamError,
   getErrorStatus,
@@ -12,6 +13,8 @@ import {
 export const runtime = "nodejs";
 export const maxDuration = 60;
 
+class RetryableContentError extends Error {}
+
 type StudyGuidePayload = {
   digest: string[];
   questions: string[];
@@ -23,9 +26,15 @@ function parseStudyGuideJson(raw: string): StudyGuidePayload {
     .trim()
     .replace(/^```(?:json)?\s*/i, "")
     .replace(/\s*```$/, "");
-  const parsed: unknown = JSON.parse(cleaned);
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(cleaned);
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : "invalid JSON";
+    throw new RetryableContentError(`Sarvam returned unparseable study guide JSON (${detail})`);
+  }
   if (typeof parsed !== "object" || parsed === null) {
-    throw new Error("Sarvam returned an invalid study guide payload");
+    throw new RetryableContentError("Sarvam returned an invalid study guide payload");
   }
   const obj = parsed as Record<string, unknown>;
   const digest = Array.isArray(obj.digest)
@@ -44,7 +53,7 @@ function parseStudyGuideJson(raw: string): StudyGuidePayload {
       )
     : [];
   if (digest.length === 0 && questions.length === 0 && key_terms.length === 0) {
-    throw new Error("Sarvam returned an empty study guide");
+    throw new RetryableContentError("Sarvam returned an empty study guide");
   }
   return { digest, questions, key_terms };
 }
@@ -54,7 +63,8 @@ async function retryTransient<T>(operation: () => Promise<T>): Promise<T> {
     return await retry429(operation);
   } catch (error) {
     const status = getErrorStatus(error);
-    if (status === 402 || (status !== 502 && status !== 503)) {
+    const isRetryableContent = error instanceof RetryableContentError;
+    if (status === 402 || (!isRetryableContent && status !== 502 && status !== 503)) {
       throw error;
     }
     await new Promise((resolve) => setTimeout(resolve, 400));
@@ -99,13 +109,15 @@ export async function POST(request: Request) {
               },
             ],
             model: "sarvam-105b",
-            reasoning_effort: "low",
-            max_tokens: 4096,
+            reasoning_effort: null as unknown as SarvamAI.ReasoningEffort,
+            max_tokens: 8192,
             stream: false,
             temperature: 0.4,
           });
-          const content = response.choices[0]?.message?.content;
-          if (!content) throw new Error("Sarvam returned no study guide");
+          const content = response.choices?.[0]?.message?.content?.trim();
+          if (!content) {
+            throw new RetryableContentError("Sarvam returned no study guide");
+          }
           return parseStudyGuideJson(content);
         }),
     );
