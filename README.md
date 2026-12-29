@@ -44,7 +44,7 @@
 
 <div align="center">
   <a href="https://drive.google.com/file/d/19AcPLRb0Yd6CctzH_Qlpw8nAMzwabFoY/view?usp=sharing">
-    <img src="./docs/readme/demo-cover.png" alt="Watch GranthaPulse live demo video" width="88%" />
+    <img src="./docs/readme/demo-cover.gif" alt="Watch GranthaPulse live demo video" width="88%" />
   </a>
   <p>
     <a href="https://drive.google.com/file/d/19AcPLRb0Yd6CctzH_Qlpw8nAMzwabFoY/view?usp=sharing">Watch Demo</a> ·
