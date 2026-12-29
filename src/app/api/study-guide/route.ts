@@ -21,6 +21,40 @@ type StudyGuidePayload = {
   key_terms: { term: string; meaning: string }[];
 };
 
+const STUDY_GUIDE_SCHEMA: Record<string, unknown> = {
+  type: "object",
+  additionalProperties: false,
+  required: ["digest", "questions", "key_terms"],
+  properties: {
+    digest: {
+      type: "array",
+      items: { type: "string" },
+      minItems: 3,
+      maxItems: 3,
+    },
+    questions: {
+      type: "array",
+      items: { type: "string" },
+      minItems: 3,
+      maxItems: 3,
+    },
+    key_terms: {
+      type: "array",
+      minItems: 3,
+      maxItems: 5,
+      items: {
+        type: "object",
+        additionalProperties: false,
+        required: ["term", "meaning"],
+        properties: {
+          term: { type: "string" },
+          meaning: { type: "string" },
+        },
+      },
+    },
+  },
+};
+
 function parseStudyGuideJson(raw: string): StudyGuidePayload {
   const cleaned = raw
     .trim()
@@ -33,27 +67,39 @@ function parseStudyGuideJson(raw: string): StudyGuidePayload {
     const detail = error instanceof Error ? error.message : "invalid JSON";
     throw new RetryableContentError(`Sarvam returned unparseable study guide JSON (${detail})`);
   }
-  if (typeof parsed !== "object" || parsed === null) {
+  if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
     throw new RetryableContentError("Sarvam returned an invalid study guide payload");
   }
   const obj = parsed as Record<string, unknown>;
   const digest = Array.isArray(obj.digest)
-    ? obj.digest.filter((item): item is string => typeof item === "string")
+    ? obj.digest
+        .filter((item): item is string => typeof item === "string")
+        .map((item) => item.trim())
+        .filter(Boolean)
+        .slice(0, 3)
     : [];
   const questions = Array.isArray(obj.questions)
-    ? obj.questions.filter((item): item is string => typeof item === "string")
+    ? obj.questions
+        .filter((item): item is string => typeof item === "string")
+        .map((item) => item.trim())
+        .filter(Boolean)
+        .slice(0, 3)
     : [];
   const key_terms = Array.isArray(obj.key_terms)
-    ? obj.key_terms.filter(
-        (item): item is { term: string; meaning: string } =>
-          typeof item === "object" &&
-          item !== null &&
-          typeof (item as Record<string, unknown>).term === "string" &&
-          typeof (item as Record<string, unknown>).meaning === "string",
-      )
+    ? obj.key_terms
+        .filter(
+          (item): item is { term: string; meaning: string } =>
+            typeof item === "object" &&
+            item !== null &&
+            typeof (item as Record<string, unknown>).term === "string" &&
+            typeof (item as Record<string, unknown>).meaning === "string",
+        )
+        .map((item) => ({ term: item.term.trim(), meaning: item.meaning.trim() }))
+        .filter((item) => item.term.length > 0 && item.meaning.length > 0)
+        .slice(0, 5)
     : [];
-  if (digest.length === 0 && questions.length === 0 && key_terms.length === 0) {
-    throw new RetryableContentError("Sarvam returned an empty study guide");
+  if (digest.length === 0 || questions.length === 0 || key_terms.length === 0) {
+    throw new RetryableContentError("Sarvam returned an empty or incomplete study guide");
   }
   return { digest, questions, key_terms };
 }
@@ -97,23 +143,34 @@ export async function POST(request: Request) {
       language,
       () =>
         retryTransient(async () => {
-          const response = await client.chat.completions({
-            messages: [
-              {
-                role: "system",
-                content: `You are a multilingual reading tutor. Analyze the given chapter and return ONLY valid JSON with no markdown fences and no placeholder text. Use exact English JSON keys: "digest" (array of 3 distinct, specific summary sentences from the chapter), "questions" (array of 3 specific Socratic recall questions about the chapter's ideas), and "key_terms" (array of 3 to 5 objects, each with "term" and "meaning" drawn directly from the chapter). ${scriptRule}`,
+          const response = await client.chat.completions(
+            {
+              messages: [
+                {
+                  role: "system",
+                  content: `You are a multilingual reading tutor. Analyze the given chapter and return ONLY valid JSON with no markdown fences and no placeholder text. Use exact English JSON keys: "digest" (array of 3 distinct, specific summary sentences from the chapter), "questions" (array of 3 specific Socratic recall questions about the chapter's ideas), and "key_terms" (array of 3 to 5 objects, each with "term" and "meaning" drawn directly from the chapter). ${scriptRule}`,
+                },
+                {
+                  role: "user",
+                  content: `Create a chapter-specific active-recall study guide in ${langLabel}. ${scriptRule}\nDo NOT echo instructions or generic labels—write real content grounded in the chapter below.\n\nChapter:\n${text}`,
+                },
+              ],
+              model: "sarvam-105b",
+              reasoning_effort: null as unknown as SarvamAI.ReasoningEffort,
+              max_tokens: 8192,
+              stream: false,
+              temperature: 0.4,
+              response_format: {
+                type: "json_schema",
+                json_schema: {
+                  name: "study_guide",
+                  strict: true,
+                  schema: STUDY_GUIDE_SCHEMA,
+                },
               },
-              {
-                role: "user",
-                content: `Create a chapter-specific active-recall study guide in ${langLabel}. ${scriptRule}\nDo NOT echo instructions or generic labels—write real content grounded in the chapter below.\n\nChapter:\n${text}`,
-              },
-            ],
-            model: "sarvam-105b",
-            reasoning_effort: null as unknown as SarvamAI.ReasoningEffort,
-            max_tokens: 8192,
-            stream: false,
-            temperature: 0.4,
-          });
+            },
+            { maxRetries: 0 },
+          );
           const content = response.choices?.[0]?.message?.content?.trim();
           if (!content) {
             throw new RetryableContentError("Sarvam returned no study guide");
