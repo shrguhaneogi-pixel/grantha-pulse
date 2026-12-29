@@ -199,6 +199,24 @@
   --ll-indic-font: var(--ll-font-reading);
 }
 
+html:has(.gp-studio.has-dock-compact),
+html:has(.gp-studio.has-dock-audio) {
+  scroll-padding-bottom: 92px;
+}
+
+.gp-studio .ll-stale-note {
+  margin: 0 0 12px;
+  padding: 6px 10px;
+  border: 1px solid var(--ll-butter-line);
+  border-left: 2px solid var(--ll-gold);
+  border-radius: 2px;
+  background: var(--ll-butter);
+  color: var(--ll-ink);
+  font-family: var(--ll-font-mono);
+  font-size: 10.5px;
+  line-height: 1.45;
+}
+
 .gp-studio .content-width {
   width: min(1180px, calc(100% - 48px));
   margin-inline: auto;
@@ -1336,13 +1354,35 @@
 }
 
 .gp-studio .file-input {
+  width: 100%;
+  min-height: 44px;
   border: 1px dashed var(--ll-line-strong);
   border-radius: 3px;
   background: var(--ll-canvas);
-  padding: 10px 12px;
+  padding: 6px 10px;
   font-size: 12.5px;
   color: var(--ll-ink);
   cursor: pointer;
+}
+
+.gp-studio .file-input::file-selector-button {
+  min-height: 30px;
+  margin-right: 12px;
+  padding: 4px 12px;
+  border: 1px solid var(--ll-line-strong);
+  border-radius: 2px;
+  background: var(--ll-parchment);
+  color: var(--ll-ink);
+  font-family: var(--ll-font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.gp-studio .file-input::file-selector-button:hover {
+  border-color: var(--ll-ink);
+  background: var(--ll-folio);
 }
 
 .gp-studio .ll-vocab-chips {
@@ -1698,7 +1738,7 @@
 
 .ll-inspector-drawer {
   width: min(520px, 100vw);
-  height: 100%;
+  height: 100dvh;
   display: flex;
   flex-direction: column;
   background: var(--ll-obsidian);
@@ -1713,7 +1753,7 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
-  padding: 20px 22px 16px;
+  padding: calc(20px + env(safe-area-inset-top, 0px)) 22px 16px;
   border-bottom: 1px solid var(--ll-obsidian-line);
 }
 
@@ -1755,7 +1795,7 @@
 .ll-inspector-body {
   flex: 1;
   overflow-y: auto;
-  padding: 18px 22px 28px;
+  padding: 18px 22px calc(28px + env(safe-area-inset-bottom, 0px));
   display: grid;
   gap: 22px;
   align-content: start;
@@ -2083,8 +2123,54 @@
 }
 
 @media (max-width: 600px) {
+  html:has(.gp-studio.has-dock-compact) {
+    scroll-padding-bottom: calc(108px + env(safe-area-inset-bottom, 0px));
+  }
+
+  html:has(.gp-studio.has-dock-audio) {
+    scroll-padding-bottom: calc(156px + env(safe-area-inset-bottom, 0px));
+  }
+
   .gp-studio .content-width {
     width: min(100% - 28px, 1180px);
+  }
+
+  .gp-studio .ll-script-strip,
+  .gp-studio .ll-tablist {
+    padding-right: 22px;
+    -webkit-mask-image: linear-gradient(
+      to right,
+      #000 0,
+      #000 calc(100% - 22px),
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to right,
+      #000 0,
+      #000 calc(100% - 22px),
+      transparent 100%
+    );
+  }
+
+  .gp-studio .ll-paste-disclosure summary,
+  .gp-studio .ll-prompt-chip,
+  .gp-studio .ll-inline-reset,
+  .ll-inspector-close {
+    min-height: 44px;
+  }
+
+  .gp-studio .ll-inline-reset {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .ll-inspector-header h2 {
+    font-size: 22px;
+  }
+
+  .gp-studio .file-input {
+    min-height: 44px;
+    padding-block: 6px;
   }
 
   /* Ensure fixed mobile Obsidian Audio Studio Dock never covers bottom controls */

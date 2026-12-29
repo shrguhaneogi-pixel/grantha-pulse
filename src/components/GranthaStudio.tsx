@@ -12,6 +12,7 @@ import {
   Upload,
 } from "lucide-react";
 import {
+  useCallback,
   useEffect,
   useMemo,
   useRef,
@@ -279,7 +280,11 @@ export function GranthaStudio({ initialLanguage }: GranthaStudioProps) {
   const [customText, setCustomText] = useState("");
   const [docTitle, setDocTitle] = useState("");
   const [translatedText, setTranslatedText] = useState("");
+  const [translatedLang, setTranslatedLang] = useState<LanguageCode | null>(
+    null,
+  );
   const [guide, setGuide] = useState<StudyGuide | null>(null);
+  const [guideLang, setGuideLang] = useState<LanguageCode | null>(null);
   const [audio, setAudio] = useState("");
   const [audioLang, setAudioLang] = useState<LanguageCode | null>(null);
   const [clonedAudio, setClonedAudio] = useState("");
@@ -328,6 +333,16 @@ export function GranthaStudio({ initialLanguage }: GranthaStudioProps) {
   const activeLanguageOption =
     languageOptions.find((option) => option.code === language) ??
     languageOptions[languageOptions.length - 1];
+  const translatedLangOption = translatedLang
+    ? languageOptions.find((option) => option.code === translatedLang) ?? null
+    : null;
+  const guideLangOption = guideLang
+    ? languageOptions.find((option) => option.code === guideLang) ?? null
+    : null;
+  const translationStale = Boolean(
+    translatedText && translatedLang && translatedLang !== language,
+  );
+  const guideStale = Boolean(guide && guideLang && guideLang !== language);
 
   const highlightedSource = useMemo(
     () => highlightTerms(sourceText, guide?.key_terms ?? []),
@@ -382,6 +397,7 @@ export function GranthaStudio({ initialLanguage }: GranthaStudioProps) {
   async function translateText(text: string) {
     if (language === "en-IN") {
       setTranslatedText(text);
+      setTranslatedLang("en-IN");
       return;
     }
     const result = await apiPost<{ translated_text: string }>(
@@ -395,6 +411,7 @@ export function GranthaStudio({ initialLanguage }: GranthaStudioProps) {
       },
     );
     setTranslatedText(result.translated_text);
+    setTranslatedLang(language);
   }
 
   async function generateGuide(text: string) {
@@ -407,6 +424,7 @@ export function GranthaStudio({ initialLanguage }: GranthaStudioProps) {
       questions: result.questions,
       key_terms: result.key_terms,
     });
+    setGuideLang(language);
   }
 
   async function narrate(text: string) {
@@ -424,12 +442,15 @@ export function GranthaStudio({ initialLanguage }: GranthaStudioProps) {
     setCustomText("");
     setDocTitle("");
     setTranslatedText("");
+    setTranslatedLang(null);
     setGuide(null);
+    setGuideLang(null);
     setAudio("");
     setAudioLang(null);
     setClonedAudio("");
     setClonedAudioLang(null);
     setClonedVoiceInfo("");
+    setActiveAudioTrack("bulbul");
     setError("");
   }
 
@@ -441,9 +462,15 @@ export function GranthaStudio({ initialLanguage }: GranthaStudioProps) {
     setDocTitle("");
     setSampleId(sampleChapters[0].id);
     setTranslatedText("");
+    setTranslatedLang(null);
     setGuide(null);
+    setGuideLang(null);
     setAudio("");
     setAudioLang(null);
+    setClonedAudio("");
+    setClonedAudioLang(null);
+    setClonedVoiceInfo("");
+    setActiveAudioTrack("bulbul");
     try {
       await generateGuide(sampleChapters[0].text);
       await translateText(sampleChapters[0].text);
@@ -588,12 +615,15 @@ export function GranthaStudio({ initialLanguage }: GranthaStudioProps) {
       `${result.title} (${result.pages} page${result.pages === 1 ? "" : "s"})`,
     );
     setTranslatedText("");
+    setTranslatedLang(null);
     setGuide(null);
+    setGuideLang(null);
     setAudio("");
     setAudioLang(null);
     setClonedAudio("");
     setClonedAudioLang(null);
     setClonedVoiceInfo("");
+    setActiveAudioTrack("bulbul");
     setTab("read");
   }
 
@@ -739,6 +769,10 @@ export function GranthaStudio({ initialLanguage }: GranthaStudioProps) {
         : `${docTitle || selectedSample.title}. ${sourceText.slice(0, 500)}`;
     void runAction("tts", () => narrate(textToRead));
   }
+
+  const handleCloseInspector = useCallback(() => {
+    setInspectorOpen(false);
+  }, []);
 
   function triggerCloneFromDock() {
     if (clonedAudio && clonedAudioLang === language) {
@@ -965,7 +999,9 @@ export function GranthaStudio({ initialLanguage }: GranthaStudioProps) {
                         setCustomText("");
                         setDocTitle("");
                         setTranslatedText("");
+                        setTranslatedLang(null);
                         setGuide(null);
+                        setGuideLang(null);
                       }}
                     >
                       Restore chapter
@@ -1029,12 +1065,20 @@ export function GranthaStudio({ initialLanguage }: GranthaStudioProps) {
                   </div>
                   <div
                     className="ll-folio-pane ll-folio-translation"
-                    lang={language}
-                    data-lang={language}
+                    lang={translatedLang ?? language}
+                    data-lang={translatedLang ?? language}
                   >
                     <h3>
-                      {activeLanguageOption.name} · {language}
+                      {translationStale && translatedLangOption
+                        ? `${translatedLangOption.name} · ${translatedLang}`
+                        : `${activeLanguageOption.name} · ${language}`}
                     </h3>
+                    {translationStale && translatedLangOption && (
+                      <p className="ll-stale-note" role="status">
+                        Showing {translatedLangOption.name} ({translatedLang}) — click
+                        Translate for {activeLanguageOption.name}.
+                      </p>
+                    )}
                     {(busyTask === "translate" || busyTask === "demo") &&
                     !translatedText ? (
                       <ParchmentSkeleton lines={6} />
@@ -1106,7 +1150,17 @@ export function GranthaStudio({ initialLanguage }: GranthaStudioProps) {
                 {(busyTask === "guide" || busyTask === "demo") && !guide ? (
                   <ParchmentSkeleton lines={7} />
                 ) : guide ? (
-                  <div className="guide-content ll-indic-copy" lang={language}>
+                  <div
+                    className="guide-content ll-indic-copy"
+                    lang={guideLang ?? language}
+                    data-lang={guideLang ?? language}
+                  >
+                    {guideStale && guideLangOption && (
+                      <p className="ll-stale-note" role="status">
+                        Generated in {guideLangOption.name} ({guideLang}) —
+                        click Generate guide for {activeLanguageOption.name}.
+                      </p>
+                    )}
                     <h3>Three-point digest</h3>
                     <ol>
                       {guide.digest.map((item, index) => (
@@ -1134,7 +1188,7 @@ export function GranthaStudio({ initialLanguage }: GranthaStudioProps) {
                   <p className="placeholder">
                     Generate a guide to distill three takeaways, Socratic
                     questions, and inline pale-butter highlights across the
-                    original passage.
+                    passage.
                   </p>
                 )}
               </aside>
@@ -1613,7 +1667,7 @@ export function GranthaStudio({ initialLanguage }: GranthaStudioProps) {
       <EngineInspector
         events={events}
         open={inspectorOpen}
-        onClose={() => setInspectorOpen(false)}
+        onClose={handleCloseInspector}
         triggerRef={inspectorTriggerRef}
       />
     </div>

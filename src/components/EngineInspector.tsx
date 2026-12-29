@@ -115,6 +115,12 @@ export default function EngineInspector({
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
   const drawerRef = useRef<HTMLElement | null>(null);
   const wasOpenRef = useRef(false);
+  const backdropMouseDownRef = useRef(false);
+  const onCloseRef = useRef(onClose);
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
 
   useEffect(() => {
     if (!open) {
@@ -133,7 +139,7 @@ export default function EngineInspector({
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         event.preventDefault();
-        onClose();
+        onCloseRef.current();
         return;
       }
 
@@ -159,7 +165,7 @@ export default function EngineInspector({
       document.body.style.overflow = prevOverflow;
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [open, onClose, triggerRef]);
+  }, [open, triggerRef]);
 
   const summary = useMemo(() => {
     const byProduct = new Map<
@@ -204,7 +210,19 @@ export default function EngineInspector({
       className="ll-inspector-backdrop"
       role="presentation"
       onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onClose();
+        backdropMouseDownRef.current = event.target === event.currentTarget;
+        if (backdropMouseDownRef.current) {
+          event.preventDefault();
+        }
+      }}
+      onClick={(event) => {
+        if (
+          backdropMouseDownRef.current &&
+          event.target === event.currentTarget
+        ) {
+          onClose();
+        }
+        backdropMouseDownRef.current = false;
       }}
     >
       <aside
