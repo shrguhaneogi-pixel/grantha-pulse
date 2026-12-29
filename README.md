@@ -43,11 +43,11 @@
 ## Demo Video
 
 <div align="center">
-  <a href="https://drive.google.com/file/d/1_EULOzEQpbB6S4xDyp4i7S9HRy-w-vze/view?usp=sharing">
+  <a href="https://drive.google.com/file/d/19AcPLRb0Yd6CctzH_Qlpw8nAMzwabFoY/view?usp=sharing">
     <img src="./docs/readme/demo-cover.png" alt="Watch GranthaPulse live demo video" width="88%" />
   </a>
   <p>
-    <a href="https://drive.google.com/file/d/1_EULOzEQpbB6S4xDyp4i7S9HRy-w-vze/view?usp=sharing">Watch Demo</a> ·
+    <a href="https://drive.google.com/file/d/19AcPLRb0Yd6CctzH_Qlpw8nAMzwabFoY/view?usp=sharing">Watch Demo</a> ·
     <a href="https://granthapulse.vercel.app">Live App</a> ·
     <a href="https://granthapulse.vercel.app/?lang=hi-IN">Hindi</a> ·
     <a href="https://granthapulse.vercel.app/?lang=bn-IN">Bengali</a> ·
