@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { IntroOverlay } from "@/components/IntroOverlay";
 import {
   Cormorant_Garamond,
   Instrument_Sans,
@@ -137,10 +138,18 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
+const INTRO_GATE_SCRIPT = `try{var s=localStorage.getItem("granthapulse_intro_seen")==="1";var k=sessionStorage.getItem("granthapulse_intro_skipped_session")==="1";var r=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;if(!s&&!k&&!r){document.documentElement.setAttribute("data-gp-intro","pending");}}catch(e){}`;
+
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={appFontVariables}>
-      <body>{children}</body>
+    <html lang="en" className={appFontVariables} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: INTRO_GATE_SCRIPT }} />
+      </head>
+      <body>
+        <IntroOverlay />
+        {children}
+      </body>
     </html>
   );
 }

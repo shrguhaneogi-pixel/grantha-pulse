@@ -2912,3 +2912,117 @@ html:has(.gp-studio.has-dock-audio) {
     grid-template-columns: 1fr;
   }
 }
+
+/* One-time full-screen intro loading screen (zero flash on first or repeat visits) */
+html[data-gp-intro="pending"],
+html[data-gp-intro="pending"] body {
+  overflow: hidden;
+  background-color: #e2d3b8;
+}
+
+html[data-gp-intro="pending"] body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  background: radial-gradient(
+    ellipse 120% 80% at 50% 50%,
+    #ebe1cc 0%,
+    #e2d3b8 55%,
+    #d8c6a4 100%
+  );
+  background-color: #e2d3b8;
+  pointer-events: auto;
+}
+
+.gp-intro-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(
+    ellipse 120% 80% at 50% 50%,
+    #ebe1cc 0%,
+    #e2d3b8 55%,
+    #d8c6a4 100%
+  );
+  background-color: #e2d3b8;
+  opacity: 1;
+  transition: opacity 600ms ease;
+}
+
+.gp-intro-overlay.is-fading {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.gp-intro-video {
+  width: 100%;
+  height: 100%;
+  max-width: 100vw;
+  max-height: 100dvh;
+  object-fit: contain;
+  display: block;
+}
+
+@media (orientation: portrait) and (max-aspect-ratio: 16/9) {
+  .gp-intro-video {
+    height: auto;
+    aspect-ratio: 16 / 9;
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      transparent 0%,
+      black 5%,
+      black 95%,
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      transparent 0%,
+      black 5%,
+      black 95%,
+      transparent 100%
+    );
+  }
+}
+
+.gp-intro-skip {
+  position: fixed;
+  right: max(20px, env(safe-area-inset-right));
+  bottom: max(20px, env(safe-area-inset-bottom));
+  z-index: 10000;
+  min-width: 72px;
+  min-height: 44px;
+  padding: 0 20px;
+  border: 1px solid #b8863b;
+  border-radius: 4px;
+  background: rgba(250, 247, 241, 0.88);
+  color: #1c1a17;
+  font-family: var(--font-cormorant-garamond), Georgia, serif;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+}
+
+.gp-intro-skip:hover {
+  background: #1c1a17;
+  border-color: #1c1a17;
+  color: #faf7f1;
+}
+
+.gp-intro-skip:focus-visible {
+  outline: 2px solid #c4532e;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gp-intro-overlay {
+    transition: none;
+  }
+}
