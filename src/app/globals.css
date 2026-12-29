@@ -2448,3 +2448,467 @@ html:has(.gp-studio.has-dock-audio) {
     font-size: 16px;
   }
 }
+
+/* =====================================================================
+   12-Work Living Library Shelf, Discovery Controls & Personal Bookshelf
+   ===================================================================== */
+
+.gp-studio .ll-recall-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin-top: 18px;
+  padding: 11px 14px;
+  border: 1px solid var(--ll-butter-line);
+  border-left: 3px solid var(--ll-gold);
+  border-radius: 2px;
+  background: var(--ll-butter);
+}
+
+.gp-studio .ll-recall-strip-label {
+  font-family: var(--ll-font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ll-ink);
+  white-space: nowrap;
+}
+
+.gp-studio .ll-recall-strip-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+
+.gp-studio .ll-recall-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 5px 10px;
+  border: 1px solid var(--ll-line-strong);
+  border-radius: 2px;
+  background: var(--ll-folio);
+  color: var(--ll-ink);
+  cursor: pointer;
+  font-size: 12px;
+  max-width: 100%;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.gp-studio .ll-recall-pill:hover {
+  border-color: var(--ll-vermilion);
+  background: #fffdf8;
+}
+
+.gp-studio .ll-recall-pill-title {
+  font-family: var(--ll-font-reading);
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 190px;
+}
+
+.gp-studio .ll-recall-pill-date {
+  font-family: var(--ll-font-mono);
+  font-size: 10px;
+  color: var(--ll-muted);
+  white-space: nowrap;
+}
+
+.gp-studio .ll-library-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 20px;
+}
+
+.gp-studio .ll-collection-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+
+.gp-studio .ll-collection-chip {
+  min-height: 36px;
+  padding: 6px 13px;
+  border: 1px solid var(--ll-line-strong);
+  border-radius: 2px;
+  background: var(--ll-folio);
+  color: var(--ll-muted);
+  font-family: var(--ll-font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
+}
+
+.gp-studio .ll-collection-chip:hover {
+  border-color: var(--ll-ink);
+  color: var(--ll-ink);
+}
+
+.gp-studio .ll-collection-chip.is-active {
+  border-color: var(--ll-vermilion);
+  background: var(--ll-vermilion);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.gp-studio .ll-library-search-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.gp-studio .ll-search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1;
+  max-width: 440px;
+  min-width: 220px;
+}
+
+.gp-studio .ll-search-icon {
+  position: absolute;
+  left: 12px;
+  color: var(--ll-muted);
+  pointer-events: none;
+}
+
+.gp-studio .ll-library-search {
+  width: 100%;
+  min-height: 40px;
+  padding: 7px 34px 7px 34px;
+  border: 1px solid var(--ll-line-strong);
+  border-radius: 3px;
+  background: var(--ll-folio);
+  color: var(--ll-ink);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.gp-studio .ll-library-search::placeholder {
+  color: var(--ll-muted);
+}
+
+.gp-studio .ll-search-clear {
+  position: absolute;
+  right: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 2px;
+  background: transparent;
+  color: var(--ll-muted);
+  cursor: pointer;
+}
+
+.gp-studio .ll-search-clear:hover {
+  background: var(--ll-parchment);
+  color: var(--ll-ink);
+}
+
+.gp-studio .ll-library-count {
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ll-muted);
+  white-space: nowrap;
+}
+
+/* Override 4-col grid to crisp 3-col Salt Publishing bookplate grid */
+.gp-studio .ll-chapter-shelf {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  padding-block: 14px 6px;
+}
+
+.gp-studio .ll-bookplate-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  width: 100%;
+}
+
+.gp-studio .ll-bookplate-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--ll-font-mono);
+  font-size: 10.5px;
+  color: var(--ll-muted);
+}
+
+.gp-studio .ll-difficulty-pill {
+  padding: 2px 7px;
+  border: 1px solid var(--ll-line);
+  border-radius: 2px;
+  background: var(--ll-canvas);
+  color: var(--ll-indigo);
+  font-family: var(--ll-font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.gp-studio .ll-mastery-pill {
+  padding: 2px 7px;
+  border: 1px solid var(--ll-line-strong);
+  border-radius: 2px;
+  background: var(--ll-parchment);
+  color: var(--ll-ink);
+  font-family: var(--ll-font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.gp-studio .ll-mastery-pill.is-strong {
+  border-color: var(--ll-success-line);
+  background: var(--ll-success-bg);
+  color: var(--ll-success);
+}
+
+.gp-studio .ll-mastery-pill.is-mid {
+  border-color: var(--ll-butter-line);
+  background: var(--ll-butter);
+  color: #6b4e16;
+}
+
+.gp-studio .ll-mastery-pill.is-low {
+  border-color: var(--ll-danger-line);
+  background: var(--ll-danger-bg);
+  color: var(--ll-danger);
+}
+
+.gp-studio .ll-shelf-empty {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 20px;
+  border: 1px dashed var(--ll-line-strong);
+  border-radius: 3px;
+  background: var(--ll-parchment);
+}
+
+.gp-studio .ll-shelf-empty p {
+  margin: 0;
+  font-family: var(--ll-font-reading);
+  font-size: 15px;
+  color: var(--ll-ink);
+}
+
+/* Read Next strip at bottom of active folio */
+.gp-studio .ll-read-next {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--ll-line);
+  display: grid;
+  gap: 10px;
+}
+
+.gp-studio .ll-read-next-label {
+  font-family: var(--ll-font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ll-indigo);
+}
+
+.gp-studio .ll-read-next-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.gp-studio .ll-read-next-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+  min-height: 58px;
+  padding: 12px 14px;
+  border: 1px solid var(--ll-line);
+  border-left: 2px solid var(--ll-gold);
+  border-radius: 2px;
+  background: var(--ll-canvas);
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease, transform 150ms ease;
+}
+
+.gp-studio .ll-read-next-card:hover {
+  border-color: var(--ll-indigo);
+  border-left-color: var(--ll-vermilion);
+  background: #fffdf8;
+  transform: translateY(-1px);
+}
+
+.gp-studio .ll-read-next-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.gp-studio .ll-read-next-meta {
+  font-family: var(--ll-font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ll-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gp-studio .ll-read-next-title {
+  font-family: var(--ll-font-reading);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ll-ink);
+  line-height: 1.25;
+}
+
+.gp-studio .ll-read-next-arrow {
+  flex-shrink: 0;
+  color: var(--ll-vermilion-ink);
+}
+
+/* Suggested recall prompt hint */
+.gp-studio .ll-recall-prompt-hint {
+  margin: 14px 0 0;
+  padding: 10px 13px;
+  border: 1px solid var(--ll-butter-line);
+  border-left: 2px solid var(--ll-gold);
+  border-radius: 2px;
+  background: var(--ll-butter);
+  font-family: var(--ll-font-reading);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ll-ink);
+}
+
+/* Bundled Sample PDF quick chips */
+.gp-studio .ll-pdf-presets {
+  display: grid;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.gp-studio .ll-pdf-chip-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.gp-studio .ll-pdf-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  min-height: 54px;
+  padding: 9px 11px;
+  border: 1px solid var(--ll-line-strong);
+  border-radius: 2px;
+  background: var(--ll-parchment);
+  color: var(--ll-ink);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.gp-studio .ll-pdf-chip:hover:not(:disabled) {
+  border-color: var(--ll-vermilion);
+  background: #fffdf8;
+}
+
+.gp-studio .ll-pdf-chip:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.gp-studio .ll-pdf-chip-label {
+  font-family: var(--ll-font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.gp-studio .ll-pdf-chip-file {
+  font-family: var(--ll-font-mono);
+  font-size: 10px;
+  color: var(--ll-muted);
+  word-break: break-word;
+}
+
+@media (max-width: 980px) {
+  .gp-studio .ll-chapter-shelf {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .gp-studio .ll-pdf-chip-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .gp-studio .ll-collection-chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+
+  .gp-studio .ll-collection-chips::-webkit-scrollbar {
+    display: none;
+  }
+
+  .gp-studio .ll-collection-chip,
+  .gp-studio .ll-library-search,
+  .gp-studio .ll-recall-pill {
+    min-height: 44px;
+  }
+
+  .gp-studio .ll-search-wrap {
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .gp-studio .ll-chapter-shelf {
+    grid-template-columns: 1fr;
+  }
+
+  .gp-studio .ll-read-next-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .gp-studio .ll-pdf-chip-row {
+    grid-template-columns: 1fr;
+  }
+}
