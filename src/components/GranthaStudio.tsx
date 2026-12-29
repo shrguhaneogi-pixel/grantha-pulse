@@ -2,13 +2,17 @@
 
 import Link from "next/link";
 import {
+  ArrowRight,
   AudioLines,
+  Clock,
   Download,
   FileText,
   Headphones,
   Mic,
+  Search,
   Square,
   Upload,
+  X,
 } from "lucide-react";
 import {
   CrossBookConnectionsIcon,
@@ -32,7 +36,23 @@ import EngineInspector, {
 } from "@/components/EngineInspector";
 import { MarkdownPlan } from "@/components/MarkdownPlan";
 import { VoiceRecallCall } from "@/components/VoiceRecallCall";
-import { sampleChapters } from "@/data/samples";
+import {
+  LIBRARY_COLLECTIONS,
+  sampleChapters,
+  type LibraryCollection,
+} from "@/data/samples";
+import {
+  createEmptyShelf,
+  loadShelf,
+  makeCacheKey,
+  saveCachedGuide,
+  saveCachedTranslation,
+  saveChapterCoworkPlan,
+  saveChapterMastery,
+  saveChapterNotes,
+  saveChapterOpened,
+  type ShelfState,
+} from "@/lib/shelfStore";
 import {
   languageOptions,
   languages,
@@ -110,8 +130,45 @@ const STUDIO_TABS: readonly {
 const CROSS_BOOK_PROMPTS: readonly string[] = [
   "How do Marcus Aurelius and Tagore both frame attention and inner freedom?",
   "Compare trust and judgment in the Panchatantra with Stoic control.",
-  "Where do duty, restraint, and ordinary labor meet across all three chapters?",
+  "Where do duty, restraint, and ordinary labor meet across philosophy, fables, and science?",
 ];
+
+type SamplePdfPreset = {
+  id: string;
+  label: string;
+  description: string;
+  filename: string;
+  useSampleFlag?: boolean;
+};
+
+const SAMPLE_PDF_PRESETS: readonly SamplePdfPreset[] = [
+  {
+    id: "sadhana-pdf",
+    label: "Sadhana Excerpt",
+    description: "sample-chapter.pdf",
+    filename: "sample-chapter.pdf",
+    useSampleFlag: true,
+  },
+  {
+    id: "panchatantra-pdf",
+    label: "Panchatantra Fable",
+    description: "panchatantra-fable.pdf",
+    filename: "panchatantra-fable.pdf",
+  },
+  {
+    id: "karma-yoga-pdf",
+    label: "Karma Yoga Notes",
+    description: "karma-yoga-notes.pdf",
+    filename: "karma-yoga-notes.pdf",
+  },
+];
+
+function masteryToneClass(level: string): string {
+  const normalized = level.trim().toLowerCase();
+  if (normalized === "mastered" || normalized === "solid") return "is-strong";
+  if (normalized === "partial" || normalized === "vague") return "is-mid";
+  return "is-low";
+}
 
 function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -254,6 +311,13 @@ export function GranthaStudio({ initialLanguage }: GranthaStudioProps) {
   }, []);
 
   const [sampleId, setSampleId] = useState(sampleChapters[0].id);
+  const [activeCollection, setActiveCollection] = useState<
+    "All" | LibraryCollection
+  >("All");
+  const [libraryQuery, setLibraryQuery] = useState("");
+  const [shelf, setShelf] = useState<ShelfState>(() => createEmptyShelf());
+  const shelfRef = useRef<ShelfState>(shelf);
+  const folioRef = useRef<HTMLElement | null>(null);
   const [customText, setCustomText] = useState("");
   const [docTitle, setDocTitle] = useState("");
   const [translatedText, setTranslatedText] = useState("");
@@ -307,6 +371,112 @@ export function GranthaStudio({ initialLanguage }: GranthaStudioProps) {
     sampleChapters.find((chapter) => chapter.id === sampleId) ??
     sampleChapters[0];
   const sourceText = customText.trim() || selectedSample.text;
+
+  useEffect(() => {
+    shelfRef.current = shelf;
+  }, [shelf]);
+
+  function hydrateFromShelf(
+    nextShelf: ShelfState,
+    chapterId: string,
+    targetLang: LanguageCode,
+  ) {
+    const chapterState = nextShelf.chapters[chapterId];
+    setNotes(chapterState?.marginNotes ?? []);
+    setGrade(
+      chapterState?.mastery
+        ? {
+            calibrated: chapterState.mastery.calibrated ?? {},
+            selected_level: chapterState.mastery.selected_level,
+            next_review: chapterState.mastery.next_review,
+          }
+        : null,
+    );
+    setCoworkPlan(chapterState?.coworkPlan?.markdown ?? "");
+    setCoworkMeta(chapterState?.coworkPlan?.meta ?? "");
+
+    const cached = nextShelf.cache[makeCacheKey(chapterId, targetLang)];
+    if (cached?.translation) {
+      setTranslatedText(cached.translation.text);
+      setTranslatedLang(targetLang);
+    } else {
+      setTranslatedText("");
+      setTranslatedLang(null);
+    }
+    if (cached?.guide) {
+      setGuide({
+        digest: cached.guide.digest,
+        questions: cached.guide.questions,
+        key_terms: cached.guide.key_terms,
+      });
+      setGuideLang(targetLang);
+    } else {
+      setGuide(null);
+      setGuideLang(null);
+    }
+  }
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      const loaded = loadShelf();
+      const updated = saveChapterOpened(sampleChapters[0].id, loaded);
+      shelfRef.current = updated;
+      setShelf(updated);
+      hydrateFromShelf(updated, sampleChapters[0].id, validInitialLanguage);
+    }, 0);
+    return () => window.clearTimeout(timer);
+    // Intentionally run once on mount to hydrate client-side localStorage safely.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const filteredChapters = useMemo(() => {
+    const q = libraryQuery.trim().toLowerCase();
+    return sampleChapters.filter((chapter) => {
+      if (
+        activeCollection !== "All" &&
+        chapter.collection !== activeCollection
+      ) {
+        return false;
+      }
+      if (!q) return true;
+      return (
+        chapter.title.toLowerCase().includes(q) ||
+        chapter.author.toLowerCase().includes(q) ||
+        chapter.origin.toLowerCase().includes(q) ||
+        chapter.collection.toLowerCase().includes(q) ||
+        chapter.theme.toLowerCase().includes(q) ||
+        chapter.tags.some((tag) => tag.toLowerCase().includes(q))
+      );
+    });
+  }, [activeCollection, libraryQuery]);
+
+  const dueForRecall = useMemo(() => {
+    return sampleChapters
+      .filter((chapter) => Boolean(shelf.chapters[chapter.id]?.mastery))
+      .map((chapter) => ({
+        chapter,
+        mastery: shelf.chapters[chapter.id].mastery!,
+      }))
+      .sort((a, b) =>
+        a.mastery.next_review.localeCompare(b.mastery.next_review),
+      );
+  }, [shelf]);
+
+  const relatedChapters = useMemo(() => {
+    return selectedSample.relatedIds
+      .map((id) => sampleChapters.find((chapter) => chapter.id === id))
+      .filter((chapter): chapter is NonNullable<typeof chapter> =>
+        Boolean(chapter),
+      );
+  }, [selectedSample]);
+
+  const crossBookPrompts = useMemo(() => {
+    const suggested = selectedSample.suggestedQuestion;
+    const deduped = CROSS_BOOK_PROMPTS.filter(
+      (prompt) => prompt !== suggested,
+    );
+    return [suggested, ...deduped.slice(0, 2)];
+  }, [selectedSample.suggestedQuestion]);
   const activeLanguageOption =
     languageOptions.find((option) => option.code === language) ??
     languageOptions[languageOptions.length - 1];
@@ -389,6 +559,21 @@ export function GranthaStudio({ initialLanguage }: GranthaStudioProps) {
     );
     setTranslatedText(result.translated_text);
     setTranslatedLang(language);
+    if (!docTitle && !customText.trim()) {
+      const nextShelf = saveCachedTranslation(
+        sampleId,
+        language,
+        {
+          text: result.translated_text,
+          mode,
+          outputScript,
+          cached_at: new Date().toISOString(),
+        },
+        shelfRef.current,
+      );
+      shelfRef.current = nextShelf;
+      setShelf(nextShelf);
+    }
   }
 
   async function generateGuide(text: string) {
@@ -396,12 +581,26 @@ export function GranthaStudio({ initialLanguage }: GranthaStudioProps) {
       "/api/study-guide",
       { text, language },
     );
-    setGuide({
+    const nextGuide: StudyGuide = {
       digest: result.digest,
       questions: result.questions,
       key_terms: result.key_terms,
-    });
+    };
+    setGuide(nextGuide);
     setGuideLang(language);
+    if (!docTitle && !customText.trim()) {
+      const nextShelf = saveCachedGuide(
+        sampleId,
+        language,
+        {
+          ...nextGuide,
+          cached_at: new Date().toISOString(),
+        },
+        shelfRef.current,
+      );
+      shelfRef.current = nextShelf;
+      setShelf(nextShelf);
+    }
   }
 
   async function narrate(text: string) {
@@ -414,14 +613,10 @@ export function GranthaStudio({ initialLanguage }: GranthaStudioProps) {
     setActiveAudioTrack("bulbul");
   }
 
-  function selectChapter(id: string) {
+  function selectChapter(id: string, scrollToFolio = false) {
     setSampleId(id);
     setCustomText("");
     setDocTitle("");
-    setTranslatedText("");
-    setTranslatedLang(null);
-    setGuide(null);
-    setGuideLang(null);
     setAudio("");
     setAudioLang(null);
     setClonedAudio("");
@@ -429,6 +624,19 @@ export function GranthaStudio({ initialLanguage }: GranthaStudioProps) {
     setClonedVoiceInfo("");
     setActiveAudioTrack("bulbul");
     setError("");
+    const updated = saveChapterOpened(id, shelfRef.current);
+    shelfRef.current = updated;
+    setShelf(updated);
+    hydrateFromShelf(updated, id, language);
+    if (scrollToFolio && folioRef.current) {
+      const prefersReduced =
+        typeof window !== "undefined" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      folioRef.current.scrollIntoView({
+        behavior: prefersReduced ? "auto" : "smooth",
+        block: "start",
+      });
+    }
   }
 
   async function runDemo() {
@@ -491,6 +699,21 @@ export function GranthaStudio({ initialLanguage }: GranthaStudioProps) {
         "",
         `/?lang=${encodeURIComponent(nextLang)}`,
       );
+    }
+    if (!docTitle && !customText.trim()) {
+      const cached = shelfRef.current.cache[makeCacheKey(sampleId, nextLang)];
+      if (cached?.translation) {
+        setTranslatedText(cached.translation.text);
+        setTranslatedLang(nextLang);
+      }
+      if (cached?.guide) {
+        setGuide({
+          digest: cached.guide.digest,
+          questions: cached.guide.questions,
+          key_terms: cached.guide.key_terms,
+        });
+        setGuideLang(nextLang);
+      }
     }
   }
 
@@ -570,16 +793,26 @@ export function GranthaStudio({ initialLanguage }: GranthaStudioProps) {
     setRecording(false);
   }
 
-  async function parseDocument(useSample: boolean) {
+  async function parseDocument(
+    useSample: boolean,
+    preset?: SamplePdfPreset,
+  ) {
     const form = new FormData();
     form.append("language", "en-IN");
-    if (useSample) {
+    if (preset?.useSampleFlag || (useSample && !preset)) {
       form.append("use_sample", "true");
+    } else if (preset) {
+      const response = await fetch(`/samples/${preset.filename}`);
+      if (!response.ok) {
+        throw new Error(`Could not load bundled PDF: ${preset.filename}`);
+      }
+      const blob = await response.blob();
+      form.append("file", blob, preset.filename);
     } else if (docFile) {
       form.append("file", docFile, docFile.name);
     } else {
       throw new Error(
-        "Choose a PDF or image file first, or load the sample PDF.",
+        "Choose a PDF or image file first, or load one of the bundled sample PDFs.",
       );
     }
     const result = await apiPost<{
@@ -629,15 +862,25 @@ export function GranthaStudio({ initialLanguage }: GranthaStudioProps) {
             form,
           );
           if (result.note_markdown) {
-            setNotes((current) => [
-              {
-                id: `${Date.now()}`,
-                markdown: result.note_markdown,
-                language,
-                timestamp: new Date().toLocaleTimeString(),
-              },
-              ...current,
-            ]);
+            const newNote: MarginNote = {
+              id: `${Date.now()}`,
+              markdown: result.note_markdown,
+              language,
+              timestamp: new Date().toLocaleTimeString(),
+            };
+            setNotes((current) => {
+              const nextNotes = [newNote, ...current];
+              if (!docTitle && !customText.trim()) {
+                const nextShelf = saveChapterNotes(
+                  sampleId,
+                  nextNotes,
+                  shelfRef.current,
+                );
+                shelfRef.current = nextShelf;
+                setShelf(nextShelf);
+              }
+              return nextNotes;
+            });
           }
         } catch (requestError) {
           setError(
@@ -714,10 +957,22 @@ export function GranthaStudio({ initialLanguage }: GranthaStudioProps) {
       marginNotes: notes.map((note) => note.markdown),
       language,
     });
+    const nextMeta = `Agent ${result.agent_id.slice(0, 14)}… · Session ${result.session_id.slice(0, 14)}…`;
     setCoworkPlan(result.plan_markdown);
-    setCoworkMeta(
-      `Agent ${result.agent_id.slice(0, 14)}… · Session ${result.session_id.slice(0, 14)}…`,
-    );
+    setCoworkMeta(nextMeta);
+    if (!docTitle && !customText.trim()) {
+      const nextShelf = saveChapterCoworkPlan(
+        sampleId,
+        {
+          markdown: result.plan_markdown,
+          meta: nextMeta,
+          updated_at: new Date().toISOString(),
+        },
+        shelfRef.current,
+      );
+      shelfRef.current = nextShelf;
+      setShelf(nextShelf);
+    }
   }
 
   function downloadRetentionPlan() {
@@ -915,9 +1170,105 @@ export function GranthaStudio({ initialLanguage }: GranthaStudioProps) {
             aria-labelledby="tab-read"
             className="content-width"
           >
+            {dueForRecall.length > 0 && (
+              <section
+                className="ll-recall-strip"
+                aria-label="Due for recall"
+              >
+                <span className="ll-recall-strip-label">Due for recall</span>
+                <div className="ll-recall-strip-items">
+                  {dueForRecall.map(({ chapter, mastery }) => (
+                    <button
+                      key={chapter.id}
+                      type="button"
+                      className="ll-recall-pill"
+                      onClick={() => selectChapter(chapter.id, true)}
+                    >
+                      <span className="ll-recall-pill-title">
+                        {chapter.title}
+                      </span>
+                      <span
+                        className={`ll-mastery-pill ${masteryToneClass(mastery.selected_level)}`}
+                      >
+                        {mastery.selected_level}
+                      </span>
+                      <span className="ll-recall-pill-date">
+                        {mastery.next_review}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            <section
+              className="ll-library-toolbar"
+              aria-label="Filter and search library"
+            >
+              <div
+                className="ll-collection-chips"
+                role="group"
+                aria-label="Filter by collection"
+              >
+                {(["All", ...LIBRARY_COLLECTIONS] as const).map(
+                  (collection) => {
+                    const isActive = activeCollection === collection;
+                    return (
+                      <button
+                        key={collection}
+                        type="button"
+                        className={`ll-collection-chip ${isActive ? "is-active" : ""}`}
+                        aria-pressed={isActive}
+                        onClick={() => setActiveCollection(collection)}
+                      >
+                        {collection}
+                      </button>
+                    );
+                  },
+                )}
+              </div>
+
+              <div className="ll-library-search-row">
+                <div className="ll-search-wrap">
+                  <Search
+                    size={14}
+                    strokeWidth={1.8}
+                    className="ll-search-icon"
+                    aria-hidden="true"
+                  />
+                  <input
+                    type="search"
+                    className="ll-library-search"
+                    aria-label="Search library"
+                    placeholder="Search title, author, origin, or tag"
+                    value={libraryQuery}
+                    onChange={(event) => setLibraryQuery(event.target.value)}
+                  />
+                  {libraryQuery && (
+                    <button
+                      type="button"
+                      className="ll-search-clear"
+                      aria-label="Clear search"
+                      onClick={() => setLibraryQuery("")}
+                    >
+                      <X size={13} strokeWidth={2} aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
+                <span className="ll-library-count ll-tabular">
+                  {filteredChapters.length} of {sampleChapters.length} works
+                </span>
+              </div>
+            </section>
+
             <section className="ll-chapter-shelf" aria-label="Chapter shelf">
-              {sampleChapters.map((chapter, idx) => {
-                const isSelected = !docTitle && !customText.trim() && sampleId === chapter.id;
+              {filteredChapters.map((chapter) => {
+                const catalogIndex = sampleChapters.findIndex(
+                  (item) => item.id === chapter.id,
+                );
+                const isSelected =
+                  !docTitle && !customText.trim() && sampleId === chapter.id;
+                const chapterMastery = shelf.chapters[chapter.id]?.mastery;
                 return (
                   <button
                     key={chapter.id}
@@ -927,34 +1278,72 @@ export function GranthaStudio({ initialLanguage }: GranthaStudioProps) {
                     onClick={() => selectChapter(chapter.id)}
                   >
                     <span className="ll-bookplate-index">
-                      0{idx + 1} · {chapter.author}
+                      {String(catalogIndex + 1).padStart(2, "0")} ·{" "}
+                      {chapter.author} · {chapter.year}
                     </span>
                     <span className="ll-bookplate-title">{chapter.title}</span>
                     <span className="ll-bookplate-theme">{chapter.theme}</span>
+                    <span className="ll-bookplate-meta">
+                      <span className="ll-bookplate-time">
+                        <Clock size={11} strokeWidth={1.7} aria-hidden="true" />
+                        <span>{chapter.readingTimeMinutes} min</span>
+                      </span>
+                      <span className="ll-difficulty-pill">
+                        {chapter.difficulty}
+                      </span>
+                      {chapterMastery && (
+                        <span
+                          className={`ll-mastery-pill ${masteryToneClass(chapterMastery.selected_level)}`}
+                        >
+                          {chapterMastery.selected_level}
+                        </span>
+                      )}
+                    </span>
                   </button>
                 );
               })}
 
-              <button
-                type="button"
-                className={`ll-bookplate ll-bookplate-doc ${docTitle ? "is-selected" : ""}`}
-                disabled={busy}
-                onClick={() => runAction("doc", () => parseDocument(true))}
-              >
-                <span className="ll-bookplate-index">
-                  <FileText size={12} strokeWidth={1.7} aria-hidden="true" />
-                  <span>Document AI · sarvam-vision-v1</span>
-                </span>
-                <span className="ll-bookplate-title">
-                  Load Sample PDF (Document AI)
-                </span>
-                <span className="ll-bookplate-theme">
-                  Parse bundled 1-page PDF straight into the folio
-                </span>
-              </button>
+              {filteredChapters.length === 0 && (
+                <div className="ll-shelf-empty">
+                  <p>
+                    No works match &ldquo;{libraryQuery}&rdquo; in{" "}
+                    {activeCollection}.
+                  </p>
+                  <button
+                    type="button"
+                    className="button secondary"
+                    onClick={() => {
+                      setActiveCollection("All");
+                      setLibraryQuery("");
+                    }}
+                  >
+                    Reset filters
+                  </button>
+                </div>
+              )}
+
+              {activeCollection === "All" && !libraryQuery.trim() && (
+                <button
+                  type="button"
+                  className={`ll-bookplate ll-bookplate-doc ${docTitle ? "is-selected" : ""}`}
+                  disabled={busy}
+                  onClick={() => runAction("doc", () => parseDocument(true))}
+                >
+                  <span className="ll-bookplate-index">
+                    <FileText size={12} strokeWidth={1.7} aria-hidden="true" />
+                    <span>Document AI · sarvam-vision-v1</span>
+                  </span>
+                  <span className="ll-bookplate-title">
+                    Load Sample PDF (Document AI)
+                  </span>
+                  <span className="ll-bookplate-theme">
+                    Parse bundled 1-page PDF straight into the folio
+                  </span>
+                </button>
+              )}
             </section>
 
-            <section className="workspace">
+            <section className="workspace" ref={folioRef}>
               <article className="reading-column">
                 <div className="section-heading">
                   <div>
@@ -1096,6 +1485,37 @@ export function GranthaStudio({ initialLanguage }: GranthaStudioProps) {
                     />
                   </div>
                 </details>
+
+                {!docTitle && !customText.trim() && relatedChapters.length > 0 && (
+                  <nav className="ll-read-next" aria-label="Read next">
+                    <span className="ll-read-next-label">Read next</span>
+                    <div className="ll-read-next-grid">
+                      {relatedChapters.map((next) => (
+                        <button
+                          key={next.id}
+                          type="button"
+                          className="ll-read-next-card"
+                          onClick={() => selectChapter(next.id, true)}
+                        >
+                          <div className="ll-read-next-body">
+                            <span className="ll-read-next-meta">
+                              {next.collection} · {next.author}
+                            </span>
+                            <span className="ll-read-next-title">
+                              {next.title}
+                            </span>
+                          </div>
+                          <ArrowRight
+                            size={15}
+                            strokeWidth={1.8}
+                            className="ll-read-next-arrow"
+                            aria-hidden="true"
+                          />
+                        </button>
+                      ))}
+                    </div>
+                  </nav>
+                )}
               </article>
 
               <aside className="guide-column">
@@ -1208,6 +1628,9 @@ export function GranthaStudio({ initialLanguage }: GranthaStudioProps) {
                   {recording ? "Listening…" : "Microphone ready"}
                 </span>
               </div>
+              <p className="ll-recall-prompt-hint">
+                <strong>Recall prompt:</strong> {selectedSample.suggestedQuestion}
+              </p>
               <label htmlFor="recall-answer">Typed or transcribed recall</label>
               <textarea
                 id="recall-answer"
@@ -1230,6 +1653,20 @@ export function GranthaStudio({ initialLanguage }: GranthaStudioProps) {
                       language,
                     });
                     setGrade(result);
+                    if (!docTitle && !customText.trim()) {
+                      const nextShelf = saveChapterMastery(
+                        sampleId,
+                        {
+                          selected_level: result.selected_level,
+                          next_review: result.next_review,
+                          graded_at: new Date().toISOString(),
+                          calibrated: result.calibrated,
+                        },
+                        shelfRef.current,
+                      );
+                      shelfRef.current = nextShelf;
+                      setShelf(nextShelf);
+                    }
                   })
                 }
               >
@@ -1332,14 +1769,38 @@ export function GranthaStudio({ initialLanguage }: GranthaStudioProps) {
                   <Upload size={14} strokeWidth={1.8} aria-hidden="true" />
                   <span>Parse uploaded file</span>
                 </button>
-                <button
-                  className="button secondary"
-                  type="button"
-                  disabled={busy}
-                  onClick={() => runAction("doc", () => parseDocument(true))}
+              </div>
+              <div className="ll-pdf-presets">
+                <span className="custom-label">Quick bundled PDFs</span>
+                <div
+                  className="ll-pdf-chip-row"
+                  role="group"
+                  aria-label="Bundled sample PDFs"
                 >
-                  1-Click Sample PDF
-                </button>
+                  {SAMPLE_PDF_PRESETS.map((preset) => (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      className="ll-pdf-chip"
+                      disabled={busy}
+                      onClick={() =>
+                        runAction("doc", () =>
+                          parseDocument(Boolean(preset.useSampleFlag), preset),
+                        )
+                      }
+                    >
+                      <FileText
+                        size={13}
+                        strokeWidth={1.7}
+                        aria-hidden="true"
+                      />
+                      <span className="ll-pdf-chip-label">{preset.label}</span>
+                      <span className="ll-pdf-chip-file">
+                        {preset.description}
+                      </span>
+                    </button>
+                  ))}
+                </div>
               </div>
             </article>
 
@@ -1467,8 +1928,9 @@ export function GranthaStudio({ initialLanguage }: GranthaStudioProps) {
               <p className="eyebrow">Token Factory · Research Index</p>
               <h2>Cross-book connections</h2>
               <p>
-                Ask one conceptual question across Marcus Aurelius,
-                Panchatantra, and Rabindranath Tagore.
+                Ask one conceptual question across all {sampleChapters.length}{" "}
+                works spanning Indian philosophy, fables, poetry, world
+                classics, and science.
               </p>
             </div>
             <div
@@ -1476,7 +1938,7 @@ export function GranthaStudio({ initialLanguage }: GranthaStudioProps) {
               role="group"
               aria-label="Suggested research questions"
             >
-              {CROSS_BOOK_PROMPTS.map((prompt) => (
+              {crossBookPrompts.map((prompt) => (
                 <button
                   key={prompt}
                   type="button"
