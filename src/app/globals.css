@@ -266,9 +266,36 @@ html:has(.gp-studio.has-dock-audio) {
   flex-shrink: 0;
 }
 
+.gp-studio .ll-brand-link {
+  min-height: 44px;
+  padding: 2px 6px 2px 2px;
+  border-radius: 4px;
+  text-decoration: none;
+  color: inherit;
+  transition: opacity 160ms ease, transform 160ms ease;
+}
+
+.gp-studio .ll-brand-link:hover {
+  transform: translateY(-1px);
+}
+
+.gp-studio .ll-brand-link:hover .ll-wordmark-title {
+  color: var(--ll-vermilion-ink);
+}
+
+.gp-studio .ll-brand-link:focus-visible {
+  outline: 2px solid var(--ll-vermilion);
+  outline-offset: 3px;
+}
+
 .gp-studio .ll-brand-mark {
   display: block;
   flex-shrink: 0;
+  transition: transform 180ms ease;
+}
+
+.gp-studio .ll-brand-link:hover .ll-brand-mark {
+  transform: scale(1.04);
 }
 
 .gp-studio .ll-wordmark {
@@ -283,6 +310,7 @@ html:has(.gp-studio.has-dock-audio) {
   font-weight: 600;
   letter-spacing: -0.02em;
   color: var(--ll-ink);
+  transition: color 160ms ease;
 }
 
 .gp-studio .ll-wordmark-sub {
@@ -291,25 +319,6 @@ html:has(.gp-studio.has-dock-audio) {
   font-size: 12px;
   color: var(--ll-muted);
   letter-spacing: 0.01em;
-}
-
-.gp-studio .ll-back-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 36px;
-  padding: 6px 10px;
-  border-left: 1px solid var(--ll-line);
-  color: var(--ll-muted);
-  font-size: 12px;
-  font-weight: 500;
-  text-decoration: none;
-  transition: color 160ms ease;
-  white-space: nowrap;
-}
-
-.gp-studio .ll-back-link:hover {
-  color: var(--ll-ink);
 }
 
 .gp-studio .ll-masthead-actions {
@@ -385,6 +394,51 @@ html:has(.gp-studio.has-dock-audio) {
 
 .gp-studio .primary:hover:not(:disabled) {
   background: var(--ll-vermilion-hover);
+}
+
+.gp-studio .ll-judge-demo-btn {
+  min-width: 118px;
+  min-height: 44px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  box-shadow: 0 1px 2px rgb(28 26 23 / 14%);
+  transition:
+    background-color 160ms ease,
+    box-shadow 160ms ease,
+    transform 120ms ease;
+}
+
+.gp-studio .ll-judge-demo-btn:hover:not(:disabled) {
+  box-shadow: 0 3px 10px rgb(196 83 46 / 32%);
+  transform: translateY(-1px);
+}
+
+.gp-studio .ll-judge-demo-btn.is-loading {
+  opacity: 0.9;
+  box-shadow: 0 0 0 2px rgb(196 83 46 / 28%);
+}
+
+.gp-studio .ll-judge-demo-svg {
+  display: block;
+  width: 102px;
+  height: 32px;
+  flex-shrink: 0;
+}
+
+.gp-studio .ll-judge-demo-svg.is-loading .ll-judge-pulse-line {
+  animation: ll-judge-pulse 1.1s ease-in-out infinite;
+}
+
+@keyframes ll-judge-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    stroke-width: 2.1;
+  }
+  50% {
+    opacity: 0.45;
+    stroke-width: 2.6;
+  }
 }
 
 .gp-studio .secondary {
@@ -563,7 +617,8 @@ html:has(.gp-studio.has-dock-audio) {
 
 .gp-studio .ll-tablist {
   display: flex;
-  gap: 4px;
+  align-items: center;
+  gap: 10px;
   overflow-x: auto;
   scrollbar-width: none;
   -ms-overflow-style: none;
@@ -586,17 +641,51 @@ html:has(.gp-studio.has-dock-audio) {
   font-size: 13px;
   font-weight: 500;
   white-space: nowrap;
-  transition: color 150ms ease, border-color 150ms ease;
+  transition: color 150ms ease, border-color 150ms ease, opacity 160ms ease, transform 160ms ease;
+}
+
+.gp-studio .tabs button.ll-icon-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 56px;
+  min-height: 52px;
+  padding: 8px 12px 6px;
+  opacity: 0.65;
+}
+
+.gp-studio .tabs button.ll-icon-tab .ll-tab-svg {
+  display: block;
+  width: 36px;
+  height: 36px;
+  transition: transform 180ms ease, filter 180ms ease;
 }
 
 .gp-studio .tabs button:hover {
   color: var(--ll-ink);
 }
 
+.gp-studio .tabs button.ll-icon-tab:hover {
+  opacity: 0.92;
+}
+
+.gp-studio .tabs button.ll-icon-tab:hover .ll-tab-svg {
+  transform: translateY(-1px) scale(1.04);
+}
+
 .gp-studio .tabs button.active {
   border-bottom-color: var(--ll-vermilion);
   color: var(--ll-ink);
   font-weight: 600;
+}
+
+.gp-studio .tabs button.ll-icon-tab.active {
+  opacity: 1;
+}
+
+.gp-studio .tabs button.ll-icon-tab.active .ll-tab-svg {
+  transform: scale(1.07);
+  filter: drop-shadow(0 2px 6px rgb(184 134 59 / 30%));
 }
 
 /* ---------- Chapter Shelf (Salt Publishing Bookplates) ---------- */
@@ -2194,18 +2283,17 @@ html:has(.gp-studio.has-dock-audio) {
     gap: 10px;
   }
 
+  .gp-studio .ll-brand-mark {
+    width: 38px;
+    height: 38px;
+  }
+
   .gp-studio .ll-wordmark-title {
     font-size: 20px;
   }
 
   .gp-studio .ll-wordmark-sub {
     font-size: 11px;
-  }
-
-  .gp-studio .ll-back-link {
-    border-left: 0;
-    padding-inline: 6px;
-    min-height: 44px;
   }
 
   .gp-studio .ll-masthead-actions {
@@ -2216,8 +2304,7 @@ html:has(.gp-studio.has-dock-audio) {
 
   .gp-studio .ll-masthead-actions .button.primary {
     flex: 1;
-    font-size: 12.5px;
-    padding-inline: 12px;
+    padding-inline: 10px;
   }
 
   .gp-studio .ll-language-bar-inner {
@@ -2243,9 +2330,19 @@ html:has(.gp-studio.has-dock-audio) {
     padding: 12px 14px;
   }
 
-  .gp-studio .tabs button {
-    padding-inline: 12px;
-    min-height: 46px;
+  .gp-studio .ll-tablist {
+    justify-content: space-between;
+    gap: 4px;
+    padding-right: 0;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .gp-studio .tabs button.ll-icon-tab {
+    flex: 1;
+    min-width: 48px;
+    min-height: 50px;
+    padding: 8px 6px 6px;
   }
 
   .gp-studio .reading-column,

@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import {
-  ArrowLeft,
   AudioLines,
   Download,
   FileText,
@@ -11,6 +10,14 @@ import {
   Square,
   Upload,
 } from "lucide-react";
+import {
+  CrossBookConnectionsIcon,
+  DocsDictateStudioIcon,
+  GranthaArchMark,
+  JudgeDemoIcon,
+  ReadListenIcon,
+  VoiceRecallIcon,
+} from "@/components/StudioIcons";
 import {
   useCallback,
   useEffect,
@@ -77,11 +84,27 @@ type MarginNote = {
   timestamp: string;
 };
 
-const STUDIO_TABS: readonly { id: StudioTab; label: string }[] = [
-  { id: "read", label: "Read & Listen" },
-  { id: "recall", label: "Voice & Active Recall" },
-  { id: "studio", label: "Docs, Dictate & Voice Studio" },
-  { id: "connections", label: "Cross-Book Connections" },
+const STUDIO_TABS: readonly {
+  id: StudioTab;
+  label: string;
+  renderIcon: () => ReactNode;
+}[] = [
+  { id: "read", label: "Read & Listen", renderIcon: () => <ReadListenIcon /> },
+  {
+    id: "recall",
+    label: "Voice & Active Recall",
+    renderIcon: () => <VoiceRecallIcon />,
+  },
+  {
+    id: "studio",
+    label: "Docs, Dictate & Voice Studio",
+    renderIcon: () => <DocsDictateStudioIcon />,
+  },
+  {
+    id: "connections",
+    label: "Cross-Book Connections",
+    renderIcon: () => <CrossBookConnectionsIcon />,
+  },
 ];
 
 const CROSS_BOOK_PROMPTS: readonly string[] = [
@@ -162,52 +185,6 @@ function highlightTerms(
     nodes.push(text.slice(lastIndex));
   }
   return nodes.length > 0 ? nodes : text;
-}
-
-function GranthaArchMark() {
-  return (
-    <svg
-      className="ll-brand-mark"
-      viewBox="0 0 40 40"
-      width="36"
-      height="36"
-      fill="none"
-      aria-hidden="true"
-    >
-      {/* Stepped monumental arch */}
-      <path
-        d="M12.5 11.5H27.5M14 14.2H26M11 26.5V16.2H29V26.5"
-        stroke="#1C1A17"
-        strokeWidth="1.5"
-        strokeLinecap="square"
-      />
-      <path
-        d="M16.2 26.5V21.5C16.2 19.3 17.9 17.6 20 17.6C22.1 17.6 23.8 19.3 23.8 21.5V26.5"
-        stroke="#1C1A17"
-        strokeWidth="1.5"
-      />
-      {/* Living pulse crest */}
-      <path
-        d="M12 8.2H16.6L18.1 5.2L20 10.6L21.9 4.5L23.4 8.2H28"
-        stroke="#B8863B"
-        strokeWidth="1.45"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      {/* Open folio pages forming the base */}
-      <path
-        d="M5 27.2C10.8 25.8 15.6 26.8 20 30.8C24.4 26.8 29.2 25.8 35 27.2V31.8C29.4 30.4 24.4 31.3 20 35C15.6 31.3 10.6 30.4 5 31.8V27.2Z"
-        stroke="#C4532E"
-        strokeWidth="1.6"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M20 30.8V35"
-        stroke="#C4532E"
-        strokeWidth="1.5"
-      />
-    </svg>
-  );
 }
 
 function ParchmentSkeleton({ lines = 4 }: { lines?: number }) {
@@ -790,16 +767,17 @@ export function GranthaStudio({ initialLanguage }: GranthaStudioProps) {
       <header className="topbar">
         <div className="ll-masthead-inner content-width">
           <div className="ll-masthead-brand-group">
-            <div className="brand">
+            <Link
+              href="/"
+              className="brand ll-brand-link"
+              aria-label="Return to India Gate landing page"
+              title="Return to India Gate"
+            >
               <GranthaArchMark />
               <div className="ll-wordmark">
                 <span className="ll-wordmark-title">GranthaPulse</span>
                 <span className="ll-wordmark-sub">The Living Library</span>
               </div>
-            </div>
-            <Link href="/" className="ll-back-link">
-              <ArrowLeft size={14} strokeWidth={1.7} aria-hidden="true" />
-              <span>India Gate</span>
             </Link>
           </div>
 
@@ -815,12 +793,15 @@ export function GranthaStudio({ initialLanguage }: GranthaStudioProps) {
               [ Inspector · {events.length} ]
             </button>
             <button
-              className="button primary"
+              className={`button primary ll-judge-demo-btn ${busy ? "is-loading" : ""}`}
               type="button"
               onClick={runDemo}
               disabled={busy}
+              aria-label="Run 1-Click Judge Demo"
+              title="1-Click Judge Demo"
+              aria-busy={busy}
             >
-              {busy ? "Working…" : "1-Click Judge Demo"}
+              <JudgeDemoIcon loading={busy} />
             </button>
           </div>
         </div>
@@ -900,7 +881,7 @@ export function GranthaStudio({ initialLanguage }: GranthaStudioProps) {
             role="tablist"
             aria-label="Reading studio sections"
           >
-            {STUDIO_TABS.map(({ id, label }, index) => {
+            {STUDIO_TABS.map(({ id, label, renderIcon }, index) => {
               const isSelected = tab === id;
               return (
                 <button
@@ -913,12 +894,14 @@ export function GranthaStudio({ initialLanguage }: GranthaStudioProps) {
                   role="tab"
                   aria-selected={isSelected}
                   aria-controls={`panel-${id}`}
+                  aria-label={label}
+                  title={label}
                   tabIndex={isSelected ? 0 : -1}
-                  className={isSelected ? "active" : ""}
+                  className={`ll-icon-tab ${isSelected ? "active" : ""}`}
                   onClick={() => setTab(id)}
                   onKeyDown={(event) => handleTabKeyDown(event, index)}
                 >
-                  {label}
+                  {renderIcon()}
                 </button>
               );
             })}
