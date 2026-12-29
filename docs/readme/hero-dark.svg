@@ -1,88 +1,170 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 280" width="1200" height="280" role="img" aria-labelledby="gp-hd-title gp-hd-desc">
-  <title id="gp-hd-title">GranthaPulse: The Living Library</title>
-  <desc id="gp-hd-desc">Dark theme architectural banner featuring the India Gate arch, open folio pages, and a pulse waveform beside the GranthaPulse wordmark.</desc>
-  <defs>
-    <linearGradient id="gp-hd-bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#191C26"/>
-      <stop offset="55%" stop-color="#14161D"/>
-      <stop offset="100%" stop-color="#0F1117"/>
-    </linearGradient>
-    <linearGradient id="gp-hd-gold" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#E0A458" stop-opacity="0"/>
-      <stop offset="50%" stop-color="#E0A458" stop-opacity="0.75"/>
-      <stop offset="100%" stop-color="#E0A458" stop-opacity="0"/>
-    </linearGradient>
-    <linearGradient id="gp-hd-arch" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#E0A458"/>
-      <stop offset="100%" stop-color="#C4532E"/>
-    </linearGradient>
-    <radialGradient id="gp-hd-glow" cx="50%" cy="46%" r="50%">
-      <stop offset="0%" stop-color="#E0A458" stop-opacity="0.22"/>
-      <stop offset="100%" stop-color="#E0A458" stop-opacity="0"/>
-    </radialGradient>
-  </defs>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" role="img" aria-labelledby="gp-hero-dark-title gp-hero-dark-desc">
+  <title id="gp-hero-dark-title">GranthaPulse: The Living Library</title>
+  <desc id="gp-hero-dark-desc">GranthaPulse architectural wordmark framed by a filigree crest, the monumental India Gate arch with open folio and pulse waveform, and an open folio companion emblem.</desc>
 
-  <rect width="1200" height="280" rx="18" fill="url(#gp-hd-bg)"/>
-  <rect x="14" y="14" width="1172" height="252" rx="12" fill="none" stroke="#E0A458" stroke-opacity="0.28" stroke-width="1"/>
-  <rect x="20" y="20" width="1160" height="240" rx="9" fill="none" stroke="#E9E4D9" stroke-opacity="0.08" stroke-width="1"/>
+  <!-- Canvas & architectural double hairline border -->
+  <rect x="0" y="0" width="1200" height="320" rx="16" fill="#14161D"/>
+  <rect x="14" y="14" width="1172" height="292" rx="11" fill="none" stroke="#2C303D" stroke-width="1.2"/>
+  <rect x="22" y="22" width="1156" height="276" rx="8" fill="none" stroke="#232734" stroke-width="1"/>
 
-  <!-- Subtle corner registration marks -->
-  <path d="M36 42 H54 M42 36 V54" stroke="#E0A458" stroke-opacity="0.55" stroke-width="1.2" fill="none"/>
-  <path d="M1164 42 H1146 M1158 36 V54" stroke="#E0A458" stroke-opacity="0.55" stroke-width="1.2" fill="none"/>
-  <path d="M36 238 H54 M42 244 V226" stroke="#E0A458" stroke-opacity="0.55" stroke-width="1.2" fill="none"/>
-  <path d="M1164 238 H1146 M1158 244 V226" stroke="#E0A458" stroke-opacity="0.55" stroke-width="1.2" fill="none"/>
-
-  <!-- Faint architectural watermark arch on right -->
-  <g transform="translate(970, 260)" opacity="0.08" fill="none" stroke="#E9E4D9" stroke-width="1.4">
-    <path d="M-110 0 V-148 H110 V0"/>
-    <path d="M-92 -148 V-170 H92 V-148"/>
-    <path d="M-72 -170 V-186 H72 V-170"/>
-    <path d="M-46 0 V-94 A46 46 0 0 1 46 -94 V0"/>
+  <!-- Subtle corner registration ticks -->
+  <g fill="none" stroke="#E0A458" stroke-width="1.2" stroke-opacity="0.65" stroke-linecap="round">
+    <path d="M36 44 V36 H44"/>
+    <path d="M1156 36 H1164 V44"/>
+    <path d="M36 276 V284 H44"/>
+    <path d="M1156 284 H1164 V276"/>
   </g>
 
-  <!-- Left emblem: India Gate Arch + Open Folio + Pulse Wave -->
-  <g transform="translate(215, 140)">
-    <circle cx="0" cy="0" r="96" fill="url(#gp-hd-glow)"/>
-    <circle cx="0" cy="0" r="76" fill="none" stroke="#E0A458" stroke-opacity="0.32" stroke-width="1" stroke-dasharray="3 5"/>
+  <!-- Left emblem: Monumental India Gate Arch + Open Folio + Pulse Waveform -->
+  <g transform="translate(162, 160)">
+    <!-- Subtle circular architectural seal ring -->
+    <circle cx="0" cy="0" r="88" fill="none" stroke="#E0A458" stroke-width="1" stroke-opacity="0.34"/>
+    <circle cx="0" cy="0" r="79" fill="none" stroke="#E9E4D9" stroke-width="0.9" stroke-opacity="0.20" stroke-dasharray="2.5 5"/>
 
-    <!-- Monumental Arch -->
-    <g fill="none" stroke="#E9E4D9" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
-      <path d="M-54 -48 H54"/>
-      <path d="M-46 -58 H46"/>
-      <path d="M-36 -66 H36"/>
-      <path d="M-50 -48 V48 H-24 V2 A24 24 0 0 1 24 2 V48 H50 V-48"/>
-      <path d="M-64 48 H64"/>
-      <path d="M-58 55 H58" stroke-opacity="0.4"/>
-      <path d="M-50 -36 H50" stroke="#E0A458" stroke-width="1.4"/>
-      <path d="M-50 -24 H50" stroke="#E0A458" stroke-width="1" stroke-opacity="0.72"/>
-      <line x1="-37" y1="-24" x2="-37" y2="48" stroke-opacity="0.28" stroke-width="1"/>
-      <line x1="37" y1="-24" x2="37" y2="48" stroke-opacity="0.28" stroke-width="1"/>
+    <!-- Monumental India Gate Arch -->
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <!-- Subtle masonry fill silhouette -->
+      <path d="M-44 -34 H44 V44 H20 V8 A20 20 0 0 0 -20 8 V44 H-44 Z" fill="#1D212C" stroke="none"/>
+
+      <!-- Stepped crown courses -->
+      <rect x="-46" y="-38" width="92" height="5" fill="#14161D" stroke="#E9E4D9" stroke-width="1.8"/>
+      <rect x="-39" y="-46" width="78" height="8" fill="#14161D" stroke="#E9E4D9" stroke-width="1.7"/>
+      <rect x="-30" y="-53" width="60" height="7" fill="#14161D" stroke="#E0A458" stroke-width="1.6"/>
+      <line x1="-18" y1="-57" x2="18" y2="-57" stroke="#E0A458" stroke-width="1.5"/>
+
+      <!-- Cornice & entablature bands -->
+      <line x1="-44" y1="-26" x2="44" y2="-26" stroke="#E0A458" stroke-width="1.3"/>
+      <line x1="-44" y1="-18" x2="44" y2="-18" stroke="#E9E4D9" stroke-width="1.1" stroke-opacity="0.45"/>
+
+      <!-- Outer piers & arched portal -->
+      <path d="M-44 -33 V44 H-21 V8 A21 21 0 0 1 21 8 V44 H44 V-33" stroke="#E9E4D9" stroke-width="1.9"/>
+
+      <!-- Architectural pilasters & subtle masonry lines -->
+      <line x1="-33" y1="-18" x2="-33" y2="36" stroke="#E0A458" stroke-width="1" stroke-opacity="0.7"/>
+      <line x1="33" y1="-18" x2="33" y2="36" stroke="#E0A458" stroke-width="1" stroke-opacity="0.7"/>
+      <line x1="-44" y1="0" x2="-21" y2="0" stroke="#E9E4D9" stroke-width="0.9" stroke-opacity="0.28"/>
+      <line x1="21" y1="0" x2="44" y2="0" stroke="#E9E4D9" stroke-width="0.9" stroke-opacity="0.28"/>
+      <line x1="-44" y1="16" x2="-21" y2="16" stroke="#E9E4D9" stroke-width="0.9" stroke-opacity="0.28"/>
+      <line x1="21" y1="16" x2="44" y2="16" stroke="#E9E4D9" stroke-width="0.9" stroke-opacity="0.28"/>
+
+      <!-- Vermilion inner arch rim & keystone -->
+      <path d="M-16.5 42 V9 A16.5 16.5 0 0 1 16.5 9 V42" stroke="#C4532E" stroke-width="1.7"/>
+      <polygon points="0,-14.5 2.8,-11 0,-7.5 -2.8,-11" fill="#C4532E" stroke="none"/>
+
+      <!-- Stepped plinth base -->
+      <line x1="-58" y1="44" x2="58" y2="44" stroke="#E9E4D9" stroke-width="1.9"/>
+      <line x1="-52" y1="50" x2="52" y2="50" stroke="#E0A458" stroke-width="1.2" stroke-opacity="0.78"/>
     </g>
 
-    <!-- Warm inner arch accent -->
-    <path d="M-20 46 V2 A20 20 0 0 1 20 2 V46" fill="none" stroke="url(#gp-hd-arch)" stroke-width="1.8" stroke-opacity="0.9"/>
+    <!-- Pulse waveform crowning the stepped gateway (signature Reference 2 motif) -->
+    <path d="M-28 -64 H-14 L-9 -71 L-3.5 -59 L2 -77 L8 -60 L13 -67 L17 -64 H28"
+          fill="none" stroke="#C4532E" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
 
-    <!-- Open folio resting inside the sanctuary -->
-    <g transform="translate(0, 26)">
-      <path d="M-32 4 Q-16 -6 0 2 Q16 -6 32 4 L29 14 Q15 6 0 13 Q-15 6 -29 14 Z" fill="#14161D" stroke="#C4532E" stroke-width="1.8" stroke-linejoin="round"/>
-      <line x1="0" y1="2" x2="0" y2="13" stroke="#E0A458" stroke-width="1.3"/>
+    <!-- Open folio resting at the sanctuary threshold -->
+    <g transform="translate(0, 31)" stroke-linecap="round" stroke-linejoin="round">
+      <!-- Outer leather binding shadow -->
+      <path d="M-36 3 Q-18 -6 0 2 Q18 -6 36 3 L32 16 Q17 8 0 15 Q-17 8 -32 16 Z"
+            fill="#14161D" stroke="#E9E4D9" stroke-width="1.7"/>
+      <!-- Inner parchment pages -->
+      <path d="M-31 1 Q-16 -7 0 0 Q16 -7 31 1 L28 11 Q15 4 0 11 Q-15 4 -28 11 Z"
+            fill="#191C25" stroke="#C4532E" stroke-width="1.5"/>
+      <!-- Center spine fold -->
+      <line x1="0" y1="0" x2="0" y2="14" stroke="#E0A458" stroke-width="1.4"/>
+      <!-- Delicate ruled text accents on left & right pages -->
+      <line x1="-22" y1="2" x2="-7" y2="1.5" stroke="#E0A458" stroke-width="0.9" stroke-opacity="0.7"/>
+      <line x1="7" y1="1.5" x2="22" y2="2" stroke="#E0A458" stroke-width="0.9" stroke-opacity="0.7"/>
+    </g>
+  </g>
+
+  <!-- Center architectural lockup -->
+  <g>
+    <!-- Ornamental filigree crest -->
+  <g transform="translate(600, 96)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Flanking tapered architectural hairlines -->
+    <line x1="-220" y1="6" x2="-66" y2="6" stroke="#E0A458" stroke-width="1.2" stroke-opacity="0.72"/>
+    <line x1="66" y1="6" x2="220" y2="6" stroke="#E0A458" stroke-width="1.2" stroke-opacity="0.72"/>
+    <polygon points="-226,6 -221,3.2 -216,6 -221,8.8" fill="#E0A458" fill-opacity="0.82"/>
+    <polygon points="226,6 221,3.2 216,6 221,8.8" fill="#E0A458" fill-opacity="0.82"/>
+
+    <!-- Outer sweeping volute scrolls (mirrored) -->
+    <path d="M-14 4 C-28 -10 -46 -12 -54 -2 C-59 4 -55 11 -48 9 C-44 8 -43 3 -47 1" stroke="#E0A458" stroke-width="2.1"/>
+    <path d="M14 4 C28 -10 46 -12 54 -2 C59 4 55 11 48 9 C44 8 43 3 47 1" stroke="#E0A458" stroke-width="2.1"/>
+
+    <!-- Secondary inner curling acanthus flourishes -->
+    <path d="M-10 -2 C-16 -16 -30 -20 -36 -12 C-40 -7 -36 -2 -32 -4" stroke="#E0A458" stroke-width="1.6"/>
+    <path d="M10 -2 C16 -16 30 -20 36 -12 C40 -7 36 -2 32 -4" stroke="#E0A458" stroke-width="1.6"/>
+
+    <!-- Fine lower counter-scrolls -->
+    <path d="M-24 6 C-34 14 -50 16 -60 6" stroke="#E0A458" stroke-width="1.2" stroke-opacity="0.78"/>
+    <path d="M24 6 C34 14 50 16 60 6" stroke="#E0A458" stroke-width="1.2" stroke-opacity="0.78"/>
+
+    <!-- Central lotus / flame finial (gold side petals cleanly cradling vermilion heart) -->
+    <path d="M-5.5 -2 C-13 -8 -16.5 -15 -11.5 -18 C-7.5 -20 -4 -12 -4 -4 Z" fill="#E0A458"/>
+    <path d="M5.5 -2 C13 -8 16.5 -15 11.5 -18 C7.5 -20 4 -12 4 -4 Z" fill="#E0A458"/>
+    <path d="M0 -24 C5.5 -14 7.5 -5 0 4 C-7.5 -5 -5.5 -14 0 -24 Z" fill="#C4532E"/>
+    <circle cx="0" cy="-29" r="1.8" fill="#C4532E"/>
+    <circle cx="-24" cy="-21" r="1.5" fill="#E0A458" fill-opacity="0.8"/>
+    <circle cx="24" cy="-21" r="1.5" fill="#E0A458" fill-opacity="0.8"/>
+  </g>
+
+    <!-- Outlined GranthaPulse serif wordmark (Palatino Linotype glyphs, zero external fonts) -->
+    <path d="M393.4 167.5 L393.4 168.9 L393.2 169.4 L391 170.7 Q390.2 171.2 390.1 171.5 Q390 171.7 389.8 174.1 Q389.6 176.5 389.6 180 Q389.6 183.9 390.1 188.5 L389.8 188.9 Q377.5 193.7 364.5 193.7 Q354.5 193.7 346.5 189.9 Q338.4 186.1 333.7 178.7 Q329 171.3 329 161.1 Q329 145.6 339.6 136.4 Q350.3 127.2 367.4 127.2 Q379.9 127.2 390 131.5 L390.3 132 Q389.5 135 388.4 144.6 L388 144.9 L386 144.9 L385.6 144.6 L385.4 139.8 Q385.2 137.5 385.1 137.1 Q384.9 136.7 384.1 136 Q383.3 135.4 380 133.9 Q376.6 132.5 373.3 131.9 Q369.9 131.2 366 131.2 Q357.8 131.2 351.5 134.6 Q345.1 138 341.9 144.6 Q338.7 151.1 338.7 159.1 Q338.7 167.4 342.2 174.5 Q345.6 181.6 352.1 185.6 Q358.6 189.6 367.1 189.6 Q370.9 189.6 374.8 188.9 Q378.6 188.1 381.2 186.8 Q381.6 185.4 381.6 181 L381.6 176 Q381.6 172.5 381.1 171.6 Q380.7 170.7 378.9 170.3 Q377.1 170 371.2 169.9 L370.8 169.5 L370.8 167.5 L371.2 167.1 L374 167.2 Q381 167.4 385.5 167.4 Q388 167.4 393 167.2 Z M412.8 149.2 L413.6 149.8 Q413.4 152.4 413.2 159 L416.6 154.8 Q418.3 152.6 419.6 151.5 Q420.8 150.4 422.5 149.7 Q424.2 149.1 426 149.1 Q428 149.1 429.8 149.9 L430.1 150.5 Q429.4 156.5 429.3 161 L427.3 161 Q425.5 156.9 421.5 156.9 Q418.7 156.9 416.6 158.7 Q414.5 160.5 413.9 163.1 Q413.2 165.8 413.2 169.9 L413.2 174.9 Q413.2 176.2 413.3 181.5 Q413.5 186.7 413.7 187.6 Q413.9 188.4 414.3 188.7 Q414.8 189.1 415.5 189.3 Q416.2 189.4 421.9 189.7 L422.3 190.1 L422.3 192 L421.9 192.4 Q415.9 192 409.4 192 Q404.2 192 398.6 192.4 L398.2 192 L398.2 190.1 L398.6 189.7 Q403 189.4 403.5 189.3 Q404.1 189.2 404.5 188.7 Q404.9 188.3 405.1 187.4 Q405.2 186.6 405.4 181.6 Q405.7 176.7 405.7 174.2 L405.7 165.4 Q405.7 163.6 405.5 160.5 Q405.3 157.4 405.2 156.6 Q405.1 155.9 404.5 155.6 Q403.9 155.3 402.1 155.3 L398.4 155.2 L398 154.8 L398 152.9 L398.3 152.6 Q406.9 151.5 412.8 149.2 Z M440.6 161.5 L438.9 161.1 L438.5 160.6 L438.5 155.1 Q446.5 149.1 454 149.1 Q459.2 149.1 462.6 151.1 Q466 153 467.6 155.9 Q469.1 158.8 469.1 162.7 L468.9 171.7 L468.9 185.1 Q468.9 187.8 469.2 188.4 Q469.6 189 470.1 189.2 Q470.6 189.4 472 189.5 L474.5 189.8 L474.9 190.2 L474.9 192 L474.5 192.3 Q471.2 192 468.4 192 Q465.7 192 461.9 192.3 L461.3 191.7 L461.5 184.5 L451.7 192.1 Q449.2 193.1 446.3 193.1 Q442.7 193.1 440.1 191.8 Q437.5 190.5 436.1 188.2 Q434.8 185.8 434.8 182.5 Q434.8 175.9 438.9 172.2 Q443 168.5 461.5 165.9 Q461.5 159.3 458.5 156.5 Q455.5 153.8 450.5 153.8 Q447.9 153.8 445.8 154.6 Q443.7 155.3 443.3 155.8 Q443 156.3 440.9 161.3 Z M461.5 168.6 Q448.9 170.8 445.8 173.2 Q442.7 175.6 442.7 180.7 Q442.7 187.7 449.6 187.7 Q455.6 187.7 461.5 180.8 Z M491.6 149.2 L492.5 149.8 Q492.2 152.8 492.1 157.7 Q495.7 154.7 499 151.7 Q499.9 150.8 500.7 150.4 Q501.6 150 503.5 149.5 Q505.4 149.1 507.5 149.1 Q510.9 149.1 514.1 150.5 Q517.3 151.9 518.9 153.8 Q520.6 155.7 521.2 158.3 Q521.8 160.9 521.8 164.7 L521.8 172.6 Q521.8 173.4 522.1 183.8 Q522.2 188.1 523 188.9 Q523.9 189.7 528.6 189.7 L528.9 190.1 L528.9 192 L528.6 192.4 Q522.9 192 520.8 192 Q519.7 192 514.3 192.4 L513.8 191.9 Q514.3 186 514.3 176.6 L514.3 170.8 Q514.3 165.5 514.1 163.1 Q513.8 160.8 512.6 158.9 Q511.3 157 509.2 155.9 Q507.1 154.8 504.2 154.8 Q501.8 154.8 500.2 155.3 Q498.5 155.8 496.5 157.3 Q494.4 158.7 493.4 160 Q492.4 161.3 492.2 162.4 Q492 163.5 492 167.1 L492 174.9 Q492 175.9 492.2 181.2 Q492.4 186.6 492.6 187.5 Q492.8 188.4 493.2 188.8 Q493.6 189.2 494.2 189.3 Q494.7 189.4 499 189.7 L499.4 190.1 L499.4 192 L499.1 192.4 Q493.4 192 488.2 192 Q483.1 192 477.5 192.4 L477 192 L477 190.1 L477.5 189.7 Q481.8 189.4 482.4 189.3 Q482.9 189.2 483.4 188.7 Q483.8 188.3 483.9 187.4 Q484.1 186.6 484.3 181.6 Q484.5 176.7 484.5 174.2 L484.5 165.4 Q484.5 163.6 484.3 160.5 Q484.1 157.4 484 156.6 Q483.9 155.9 483.3 155.6 Q482.8 155.3 481 155.3 L477.2 155.2 L476.8 154.8 L476.8 152.9 L477.2 152.6 Q485.8 151.5 491.6 149.2 Z M531.1 156.7 L531.1 155.6 L531.4 155.1 Q535.6 153.5 538.2 152.2 Q538.2 140.5 538 138.5 Q542.6 136.9 545.6 135.1 L546.6 136 Q546.2 138.8 545.6 152.4 Q547.8 152.5 550.4 152.5 Q555.7 152.5 558 152.2 L558.3 152.5 L557.5 156.3 L557.1 156.7 Q554.8 156.6 552 156.6 Q549.5 156.6 545.6 156.7 L545.3 175 Q545.3 181.3 545.6 183.3 Q545.9 185.2 547.2 186.3 Q548.5 187.4 551.1 187.4 Q554.1 187.4 556.7 185.8 L557.8 187.5 Q556.7 188.2 552.6 192 Q550.3 193 547.9 193 Q537.7 193 537.7 183.2 Q537.7 179.6 537.9 177.1 Q538 176.4 538 175.6 L538 156.9 L536.1 156.9 Q534.1 156.9 531.5 157.1 Z M573.5 125.5 L574.4 126 Q573.9 131.2 573.9 146.7 L573.9 157.8 Q577.6 154.7 580.9 151.7 Q581.8 150.8 582.7 150.4 Q583.5 150 585.4 149.5 Q587.4 149.1 589.4 149.1 Q592.8 149.1 596 150.5 Q599.2 151.9 600.8 153.8 Q602.5 155.7 603.1 158.3 Q603.7 160.9 603.7 164.7 L603.7 172.6 Q603.7 173.4 604 183.8 Q604.1 188.1 604.9 188.9 Q605.8 189.7 610.5 189.7 L610.8 190.1 L610.8 192 L610.5 192.4 Q604.8 192 602.8 192 Q601.7 192 596.2 192.4 L595.7 191.9 Q596.2 186 596.2 176.6 L596.2 170.8 Q596.2 165.5 596 163.1 Q595.8 160.8 594.5 158.9 Q593.2 157 591.1 155.9 Q589.1 154.8 586.1 154.8 Q583 154.8 581 155.7 Q578.9 156.5 576.8 158.5 Q574.7 160.5 574.3 161.8 Q573.9 163.1 573.9 166.9 L573.9 174.9 Q573.9 175.9 574.1 181.2 Q574.2 186.6 574.4 187.5 Q574.6 188.4 575 188.8 Q575.4 189.2 576 189.3 Q576.6 189.4 580.9 189.7 L581.3 190.1 L581.3 192 L580.9 192.4 Q575.3 192 570.1 192 Q564.9 192 559.3 192.4 L558.9 192 L558.9 190.1 L559.3 189.7 Q563.7 189.4 564.2 189.3 Q564.8 189.2 565.2 188.7 Q565.7 188.3 565.8 187.4 Q566 186.6 566.2 181.6 Q566.4 176.7 566.4 174.2 L566.4 150.9 L566.2 141.4 Q566.1 136.4 565.9 134.5 Q565.7 132.6 565.5 132.2 Q565.2 131.8 564.5 131.7 Q563.9 131.5 559.1 131.5 L558.7 131.1 L558.7 129.2 L559 128.8 Q567.6 127.8 573.5 125.5 Z M620.5 161.5 L618.8 161.1 L618.4 160.6 L618.4 155.1 Q626.4 149.1 633.9 149.1 Q639.1 149.1 642.5 151.1 Q645.9 153 647.5 155.9 Q649 158.8 649 162.7 L648.8 171.7 L648.8 185.1 Q648.8 187.8 649.1 188.4 Q649.5 189 650 189.2 Q650.5 189.4 651.9 189.5 L654.4 189.8 L654.8 190.2 L654.8 192 L654.4 192.3 Q651.1 192 648.3 192 Q645.6 192 641.8 192.3 L641.2 191.7 L641.4 184.5 L631.6 192.1 Q629.1 193.1 626.2 193.1 Q622.6 193.1 620 191.8 Q617.4 190.5 616 188.2 Q614.7 185.8 614.7 182.5 Q614.7 175.9 618.8 172.2 Q622.9 168.5 641.4 165.9 Q641.4 159.3 638.4 156.5 Q635.4 153.8 630.4 153.8 Q627.8 153.8 625.7 154.6 Q623.6 155.3 623.3 155.8 Q622.9 156.3 620.8 161.3 Z M641.4 168.6 Q628.8 170.8 625.7 173.2 Q622.6 175.6 622.6 180.7 Q622.6 187.7 629.5 187.7 Q635.5 187.7 641.4 180.8 Z M658.8 128.5 Q670.2 128.9 673.3 128.9 Q677.5 128.9 682.7 128.7 Q688.3 128.5 689.6 128.5 Q695.9 128.5 700 129.8 Q704.1 131.1 706.8 134.5 Q709.5 138 709.5 142.9 Q709.5 146.9 707.6 150.7 Q705.7 154.5 702.4 157.1 Q699 159.8 695.5 160.9 Q692.1 162.1 688.4 162.1 Q685.6 162.1 682.2 161.5 L681.4 158.7 L681.8 158.3 Q685.2 159 687.3 159 Q693.2 159 696.7 155.1 Q700.3 151.3 700.3 145.2 Q700.3 139.1 696.6 135.4 Q692.9 131.8 685.4 131.8 Q681.3 131.8 676.4 133.3 Q676 136.8 676 150 L676 170.8 L676 179.6 Q676.1 184.7 676.3 186.2 Q676.5 187.6 677 188.1 Q677.4 188.6 678.6 189 Q679.8 189.3 684.6 189.5 L684.9 189.8 L684.9 192 L684.6 192.4 Q673.1 192 671.7 192 Q670.2 192 658.8 192.4 L658.5 192 L658.5 189.8 L658.8 189.5 Q663 189.3 664.4 189 Q665.8 188.8 666.3 188.3 Q666.7 187.9 667 186.5 Q667.3 185.1 667.4 180.3 L667.4 170.8 L667.4 150 L667.3 141.3 Q667.3 136.2 667.1 134.7 Q666.9 133.2 666.5 132.7 Q666 132.2 664.8 131.9 Q663.6 131.6 658.8 131.4 L658.5 131.1 L658.5 128.8 Z M726.5 149.2 L727.4 149.8 Q726.9 155.7 726.9 164.7 L726.9 175.2 Q726.9 180.9 727.7 183.2 Q728.6 185.4 730.8 186.6 Q732.9 187.8 735.9 187.8 Q739.2 187.8 741.9 186.5 Q744.6 185.3 746.4 182.9 Q748.2 180.6 748.5 179.8 Q748.7 179 748.8 175.2 L749 170.2 L749 165.4 Q749 163.6 748.8 160.5 Q748.6 157.4 748.5 156.6 Q748.4 155.9 747.8 155.6 Q747.2 155.3 745.5 155.3 L741.7 155.2 L741.3 154.8 L741.3 152.9 L741.6 152.6 Q750.2 151.5 756.1 149.2 L757 149.8 Q756.5 155.7 756.5 164.7 L756.5 172.6 Q756.5 173.3 756.7 183.6 Q756.8 187.5 757.2 188.3 Q757.5 189.1 758.2 189.5 Q758.9 189.8 762.2 189.8 L763.5 189.8 L763.9 190.2 L763.9 192 L763.5 192.4 Q757.2 192 755 192 Q752.3 192 748.7 192.3 L748.3 192 Q748.6 187.4 748.7 184.2 Q745.9 186.4 742.2 190.1 Q740.8 191.5 738.2 192.4 Q735.6 193.3 732.3 193.3 Q727.3 193.3 724.5 191.8 Q721.6 190.2 720.5 187.4 Q719.3 184.5 719.3 177.7 L719.4 174.1 L719.4 165.4 Q719.4 163.6 719.2 160.5 Q719 157.4 718.9 156.6 Q718.8 155.9 718.2 155.6 Q717.6 155.3 715.9 155.3 L712.1 155.2 L711.7 154.8 L711.7 152.9 L712 152.6 Q720.6 151.5 726.5 149.2 Z M782.4 125.5 L783.3 126 Q782.8 131.2 782.8 146.7 L782.8 174.9 Q782.8 175.9 783 181.2 Q783.2 186.6 783.4 187.5 Q783.6 188.4 784 188.8 Q784.4 189.2 785 189.3 Q785.5 189.4 789.8 189.7 L790.2 190.1 L790.2 192 L789.8 192.4 Q784.2 192 779 192 Q773.9 192 768.2 192.4 L767.8 192 L767.8 190.1 L768.2 189.7 Q772.6 189.4 773.2 189.3 Q773.7 189.2 774.1 188.7 Q774.6 188.3 774.7 187.4 Q774.9 186.6 775.1 181.6 Q775.3 176.7 775.3 174.2 L775.3 150.9 L775.1 141.4 Q775 136.4 774.8 134.5 Q774.7 132.6 774.4 132.2 Q774.1 131.8 773.5 131.7 Q772.8 131.5 768 131.5 L767.6 131.1 L767.6 129.2 L768 128.8 Q776.6 127.8 782.4 125.5 Z M796.1 178.8 L798.1 178.8 L798.5 179.2 Q798.6 183 798.9 185.7 Q800.3 187.8 803.7 189.1 Q807.2 190.4 810.5 190.4 Q815.2 190.4 818.1 187.9 Q820.9 185.3 820.9 181.8 Q820.9 179.8 819.9 178.4 Q818.9 177 816.8 176.1 Q814.7 175.2 809.3 173.9 Q804.7 172.8 802.8 172.2 Q801 171.6 799.3 170.2 Q797.6 168.7 796.7 166.6 Q795.8 164.6 795.8 162 Q795.8 156 800.6 152.4 Q805.4 148.8 812.5 148.8 Q815.5 148.8 819.1 149.6 Q822.6 150.4 824.4 151.2 L824.9 151.8 Q824.5 153.6 824.4 161.3 L824 161.7 L822.2 161.7 L821.8 161.3 Q821.6 158.5 821.3 157.4 Q821 156.3 819.7 155.1 Q818.4 153.8 816 152.9 Q813.6 152 811 152 Q808.2 152 806.4 152.8 Q804.5 153.6 803.4 155.3 Q802.2 156.9 802.2 159.3 Q802.2 161 802.9 162.3 Q803.6 163.7 805 164.5 Q806.5 165.3 808 165.7 L812.9 166.9 Q819.2 168.5 822 169.6 Q824.7 170.7 826.2 173 Q827.6 175.2 827.6 178.5 Q827.6 184.7 822.5 189.1 Q817.4 193.6 809.4 193.6 Q806.5 193.6 802.3 192.9 Q798.1 192.3 795.2 191.6 L794.9 191 L795.4 188 Q795.6 186.6 795.7 185.1 Q795.7 183.7 795.7 179.2 Z M869.5 185.4 L868.1 188.6 Q863.4 191.6 859.7 192.5 Q856.1 193.4 853.2 193.4 Q847.8 193.4 843 191.3 Q838.2 189.2 835.1 184.2 Q832.1 179.2 832.1 172.1 Q832.1 167.3 833.3 163.5 Q834.4 159.7 835.7 157.9 Q837 156.1 840 153.8 Q843.1 151.6 846.5 150.2 Q849.9 148.9 853.9 148.9 Q859.3 148.9 863.4 151.4 Q867.5 154 869.2 157.9 Q870.8 161.9 870.8 166.3 Q870.8 167.7 870.7 169 L870.2 169.5 Q867.1 170.2 862 170.4 Q856.8 170.6 855.1 170.6 L840.7 170.6 Q840.8 179.9 845.4 184.3 Q850 188.7 856.6 188.7 Q859.8 188.7 862.7 187.6 Q865.6 186.6 868.8 184.6 Z M840.7 167 Q841.5 167.2 846.9 167.3 Q852.4 167.5 855 167.5 Q861.2 167.5 862.5 167.3 Q862.6 166.2 862.6 165.6 Q862.6 158.7 859.8 155.3 Q856.9 151.9 852 151.9 Q846.7 151.9 843.7 155.7 Q840.7 159.5 840.7 167 Z" fill="#E9E4D9"/>
+    <path d="M688.2 137.5 C691.6 142.5 691.6 150.5 688.2 155.5 C684.8 150.5 684.8 142.5 688.2 137.5 Z" fill="#C4532E"/>
+
+    <!-- Subtle hairline rules + diamonds flanking outlined small-caps subtitle -->
+    <line x1="352" y1="232.5" x2="464.6" y2="232.5" stroke="#E0A458" stroke-width="1" stroke-opacity="0.72"/>
+    <line x1="735.4" y1="232.5" x2="848" y2="232.5" stroke="#E0A458" stroke-width="1" stroke-opacity="0.72"/>
+    <polygon points="460.6,232.5 464.6,229.8 468.6,232.5 464.6,235.2" fill="#E0A458" fill-opacity="0.85"/>
+    <polygon points="731.4,232.5 735.4,229.8 739.4,232.5 735.4,235.2" fill="#E0A458" fill-opacity="0.85"/>
+
+    <!-- Outlined THE LIVING LIBRARY subtitle (Segoe UI Semibold glyphs, zero external fonts) -->
+    <path d="M492.5 229.1 L489.5 229.1 L489.5 238 L487.8 238 L487.8 229.1 L484.8 229.1 L484.8 227.6 L492.5 227.6 Z M507.7 238 L506 238 L506 233.5 L501.1 233.5 L501.1 238 L499.4 238 L499.4 227.6 L501.1 227.6 L501.1 232 L506 232 L506 227.6 L507.7 227.6 Z M521.5 238 L515.7 238 L515.7 227.6 L521.3 227.6 L521.3 229.1 L517.4 229.1 L517.4 232 L521 232 L521 233.5 L517.4 233.5 L517.4 236.5 L521.5 236.5 Z M544 238 L538.2 238 L538.2 227.6 L540 227.6 L540 236.5 L544 236.5 Z M552.6 238 L550.9 238 L550.9 227.6 L552.6 227.6 Z M568.7 227.6 L565 238 L563.1 238 L559.4 227.6 L561.3 227.6 L563.8 235.5 Q564 235.9 564 236.4 L564.1 236.4 Q564.1 236 564.3 235.5 L566.9 227.6 Z M577.2 238 L575.5 238 L575.5 227.6 L577.2 227.6 Z M594 238 L592.1 238 L587.1 230.4 Q587 230.1 586.8 229.8 L586.8 229.8 Q586.9 230.1 586.9 231.2 L586.9 238 L585.2 238 L585.2 227.6 L587.2 227.6 L592 235.1 Q592.3 235.5 592.4 235.7 L592.4 235.7 Q592.3 235.3 592.3 234.3 L592.3 227.6 L594 227.6 Z M610 237.3 Q608.4 238.2 606.4 238.2 Q604.1 238.2 602.7 236.7 Q601.3 235.3 601.3 233 Q601.3 230.5 602.8 229 Q604.4 227.5 606.8 227.5 Q608.5 227.5 609.7 228 L609.7 229.7 Q608.5 228.9 606.9 228.9 Q605.2 228.9 604.1 230 Q603.1 231.1 603.1 232.9 Q603.1 234.6 604 235.7 Q604.9 236.7 606.5 236.7 Q607.5 236.7 608.3 236.3 L608.3 233.8 L606.1 233.8 L606.1 232.4 L610 232.4 Z M632.9 238 L627.1 238 L627.1 227.6 L628.8 227.6 L628.8 236.5 L632.9 236.5 Z M641.5 238 L639.8 238 L639.8 227.6 L641.5 227.6 Z M649.5 238 L649.5 227.6 L652.8 227.6 Q654.3 227.6 655.1 228.3 Q656 229 656 230 Q656 230.9 655.5 231.5 Q655 232.2 654.1 232.5 L654.1 232.5 Q655.2 232.6 655.9 233.3 Q656.5 234 656.5 235 Q656.5 236.4 655.4 237.2 Q654.4 238 652.8 238 Z M651.2 229 L651.2 232 L652.3 232 Q653.2 232 653.7 231.5 Q654.2 231.1 654.2 230.3 Q654.2 229 652.4 229 Z M651.2 233.3 L651.2 236.6 L652.7 236.6 Q653.6 236.6 654.1 236.2 Q654.7 235.7 654.7 235 Q654.7 233.3 652.4 233.3 Z M671.8 238 L669.8 238 L668.2 235.2 Q667.9 234.8 667.7 234.6 Q667.5 234.3 667.3 234.1 Q667.1 234 666.8 233.9 Q666.5 233.8 666.2 233.8 L665.5 233.8 L665.5 238 L663.8 238 L663.8 227.6 L667.2 227.6 Q668 227.6 668.6 227.8 Q669.2 228 669.6 228.3 Q670.1 228.7 670.4 229.2 Q670.6 229.7 670.6 230.4 Q670.6 231 670.4 231.4 Q670.3 231.9 670 232.3 Q669.7 232.6 669.3 232.9 Q668.8 233.1 668.3 233.3 L668.3 233.3 Q668.6 233.4 668.8 233.6 Q669 233.8 669.2 234 Q669.4 234.2 669.6 234.5 Q669.8 234.7 670 235.1 Z M665.5 229 L665.5 232.4 L667 232.4 Q667.4 232.4 667.7 232.3 Q668 232.2 668.3 231.9 Q668.5 231.7 668.7 231.4 Q668.8 231 668.8 230.6 Q668.8 229.9 668.3 229.5 Q667.9 229 667 229 Z M686.9 238 L685.1 238 L684.1 235.4 L680 235.4 L679.2 238 L677.3 238 L681.2 227.6 L683.1 227.6 Z M683.7 234 L682.2 229.8 Q682.2 229.6 682.1 229.2 L682.1 229.2 Q682 229.6 681.9 229.8 L680.5 234 Z M701.8 238 L699.8 238 L698.1 235.2 Q697.9 234.8 697.7 234.6 Q697.5 234.3 697.2 234.1 Q697 234 696.8 233.9 Q696.5 233.8 696.2 233.8 L695.5 233.8 L695.5 238 L693.8 238 L693.8 227.6 L697.2 227.6 Q697.9 227.6 698.5 227.8 Q699.1 228 699.6 228.3 Q700 228.7 700.3 229.2 Q700.6 229.7 700.6 230.4 Q700.6 231 700.4 231.4 Q700.2 231.9 699.9 232.3 Q699.6 232.6 699.2 232.9 Q698.8 233.1 698.3 233.3 L698.3 233.3 Q698.5 233.4 698.8 233.6 Q699 233.8 699.2 234 Q699.3 234.2 699.5 234.5 Q699.7 234.7 699.9 235.1 Z M695.5 229 L695.5 232.4 L696.9 232.4 Q697.3 232.4 697.6 232.3 Q698 232.2 698.2 231.9 Q698.5 231.7 698.6 231.4 Q698.7 231 698.7 230.6 Q698.7 229.9 698.3 229.5 Q697.8 229 696.9 229 Z M715.4 227.6 L712 234.2 L712 238 L710.3 238 L710.3 234.3 L707 227.6 L708.9 227.6 L711 232.1 Q711 232.2 711.2 232.7 L711.2 232.7 Q711.3 232.4 711.4 232.1 L713.6 227.6 Z" fill="#A39D91"/>
+  </g>
+
+  <!-- Right companion emblem: Open Folio Pulse -->
+  <g transform="translate(1038, 160)">
+    <!-- Matching circular architectural seal ring -->
+    <circle cx="0" cy="0" r="88" fill="none" stroke="#E0A458" stroke-width="1" stroke-opacity="0.34"/>
+    <circle cx="0" cy="0" r="79" fill="none" stroke="#E9E4D9" stroke-width="0.9" stroke-opacity="0.20" stroke-dasharray="2.5 5"/>
+
+    <!-- Open folio with fanned stacked pages -->
+    <g stroke-linecap="round" stroke-linejoin="round">
+      <!-- Binding cover -->
+      <path d="M-54 -20 L-46 -26 Q-22 -30 0 -18 Q22 -30 46 -26 L54 -20 V30 Q26 24 0 34 Q-26 24 -54 30 Z"
+            fill="#14161D" stroke="#E9E4D9" stroke-width="1.8"/>
+      <!-- Left & right stacked page edges -->
+      <path d="M-49 -21 V26 Q-24 20 0 30 Q24 20 49 26 V-21"
+            fill="none" stroke="#E0A458" stroke-width="1.1" stroke-opacity="0.75"/>
+      <!-- Open parchment spread -->
+      <path d="M-43 -27 Q-22 -32 0 -20 Q22 -32 43 -27 V22 Q22 17 0 27 Q-22 17 -43 22 Z"
+            fill="#191C25" stroke="#E9E4D9" stroke-width="1.6"/>
+      <!-- Center spine fold -->
+      <line x1="0" y1="-20" x2="0" y2="31" stroke="#E0A458" stroke-width="1.4"/>
+
+      <!-- Delicate manuscript line hints above & below pulse -->
+      <line x1="-34" y1="-16" x2="-10" y2="-13" stroke="#E9E4D9" stroke-width="1" stroke-opacity="0.28"/>
+      <line x1="10" y1="-13" x2="34" y2="-16" stroke="#E9E4D9" stroke-width="1" stroke-opacity="0.28"/>
+      <line x1="-34" y1="12" x2="-10" y2="15" stroke="#E9E4D9" stroke-width="1" stroke-opacity="0.28"/>
+      <line x1="10" y1="15" x2="34" y2="12" stroke="#E9E4D9" stroke-width="1" stroke-opacity="0.28"/>
+
+      <!-- Symmetrical pulse waveform across the open folio (with clean spine knockout) -->
+      <path d="M-54 0 H-28 L-21 -11 L-14 14 L-6 -19 L2 11 L8 -7 L14 4 L20 0 H54"
+            fill="none" stroke="#191C25" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M-54 0 H-28 L-21 -11 L-14 14 L-6 -19 L2 11 L8 -7 L14 4 L20 0 H54"
+            fill="none" stroke="#C4532E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
     </g>
 
-    <!-- Pulse waveform -->
-    <path d="M-76 2 H-40 L-32 -8 L-24 12 L-15 -14 L-6 6 L2 -4 L8 2 H76" fill="none" stroke="#C4532E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Crown spark / tiny solar rays above the folio -->
+    <g stroke="#E0A458" stroke-width="1.3" stroke-linecap="round" stroke-opacity="0.82">
+      <line x1="0" y1="-40" x2="0" y2="-52"/>
+      <line x1="-13" y1="-38" x2="-19" y2="-48"/>
+      <line x1="13" y1="-38" x2="19" y2="-48"/>
+      <line x1="-25" y1="-34" x2="-33" y2="-41"/>
+      <line x1="25" y1="-34" x2="33" y2="-41"/>
+    </g>
+    <circle cx="0" cy="-57" r="2" fill="#C4532E"/>
   </g>
 
-  <!-- Vertical divider -->
-  <line x1="336" y1="68" x2="336" y2="212" stroke="#E0A458" stroke-opacity="0.35" stroke-width="1"/>
-
-  <!-- Editorial Wordmark -->
-  <g transform="translate(376, 0)">
-    <text x="2" y="92" font-family="'Segoe UI', system-ui, -apple-system, sans-serif" font-size="12.5" font-weight="600" letter-spacing="3.8" fill="#E0A458">THE LIVING LIBRARY  ·  SARVAM AI</text>
-    <text x="0" y="156" font-family="Georgia, 'Palatino Linotype', 'Book Antiqua', serif" font-size="68" font-weight="700" letter-spacing="-1.2" fill="#E9E4D9">Grantha<tspan fill="#C4532E">Pulse</tspan></text>
-    <line x1="2" y1="178" x2="460" y2="178" stroke="url(#gp-hd-gold)" stroke-width="1.4"/>
-    <text x="2" y="208" font-family="'Segoe UI', system-ui, -apple-system, sans-serif" font-size="18.5" font-weight="400" fill="#E9E4D9" fill-opacity="0.82">Multilingual active-recall reading sanctuary across 10 Indian languages.</text>
-  </g>
-
-  <!-- Bottom accent bar -->
-  <rect x="460" y="264" width="280" height="2" rx="1" fill="#C4532E" fill-opacity="0.85"/>
+  <!-- Grounded bottom vermilion accent bar -->
+  <rect x="490" y="303" width="220" height="2.4" rx="1.2" fill="#C4532E" fill-opacity="0.82"/>
 </svg>
