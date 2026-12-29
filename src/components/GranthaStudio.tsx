@@ -317,6 +317,10 @@ export function GranthaStudio({ initialLanguage }: GranthaStudioProps) {
   const [libraryQuery, setLibraryQuery] = useState("");
   const [shelf, setShelf] = useState<ShelfState>(() => createEmptyShelf());
   const shelfRef = useRef<ShelfState>(shelf);
+  const activeContextRef = useRef({
+    sampleId: sampleChapters[0].id,
+    isCustom: false,
+  });
   const folioRef = useRef<HTMLElement | null>(null);
   const [customText, setCustomText] = useState("");
   const [docTitle, setDocTitle] = useState("");
@@ -375,6 +379,13 @@ export function GranthaStudio({ initialLanguage }: GranthaStudioProps) {
   useEffect(() => {
     shelfRef.current = shelf;
   }, [shelf]);
+
+  useEffect(() => {
+    activeContextRef.current = {
+      sampleId,
+      isCustom: Boolean(docTitle || customText.trim()),
+    };
+  }, [sampleId, docTitle, customText]);
 
   function hydrateFromShelf(
     nextShelf: ShelfState,
@@ -862,25 +873,34 @@ export function GranthaStudio({ initialLanguage }: GranthaStudioProps) {
             form,
           );
           if (result.note_markdown) {
+            const targetSampleId = sampleId;
+            const isLibraryChapter = !docTitle && !customText.trim();
             const newNote: MarginNote = {
               id: `${Date.now()}`,
               markdown: result.note_markdown,
               language,
               timestamp: new Date().toLocaleTimeString(),
             };
-            setNotes((current) => {
-              const nextNotes = [newNote, ...current];
-              if (!docTitle && !customText.trim()) {
-                const nextShelf = saveChapterNotes(
-                  sampleId,
-                  nextNotes,
-                  shelfRef.current,
-                );
-                shelfRef.current = nextShelf;
-                setShelf(nextShelf);
+            if (isLibraryChapter) {
+              const existingNotes =
+                shelfRef.current.chapters[targetSampleId]?.marginNotes ?? [];
+              const nextNotes = [newNote, ...existingNotes];
+              const nextShelf = saveChapterNotes(
+                targetSampleId,
+                nextNotes,
+                shelfRef.current,
+              );
+              shelfRef.current = nextShelf;
+              setShelf(nextShelf);
+              if (
+                !activeContextRef.current.isCustom &&
+                activeContextRef.current.sampleId === targetSampleId
+              ) {
+                setNotes(nextNotes);
               }
-              return nextNotes;
-            });
+            } else {
+              setNotes((current) => [newNote, ...current]);
+            }
           }
         } catch (requestError) {
           setError(

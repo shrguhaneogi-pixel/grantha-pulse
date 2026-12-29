@@ -138,19 +138,19 @@ export function loadShelf(): ShelfState {
   }
 }
 
-export function saveShelf(shelf: ShelfState): boolean {
-  if (typeof window === "undefined") return false;
+function persistShelf(shelf: ShelfState): { ok: boolean; shelf: ShelfState } {
+  if (typeof window === "undefined") return { ok: false, shelf };
   try {
     window.localStorage.setItem(SHELF_STORAGE_KEY, JSON.stringify(shelf));
-    return true;
+    return { ok: true, shelf };
   } catch (error) {
     if (!isQuotaExceededError(error)) {
-      return false;
+      return { ok: false, shelf };
     }
     try {
       const pruned = pruneOldestCacheEntries(shelf, 0.5);
       window.localStorage.setItem(SHELF_STORAGE_KEY, JSON.stringify(pruned));
-      return true;
+      return { ok: true, shelf: pruned };
     } catch {
       try {
         const stripped: ShelfState = { ...shelf, cache: {} };
@@ -158,12 +158,16 @@ export function saveShelf(shelf: ShelfState): boolean {
           SHELF_STORAGE_KEY,
           JSON.stringify(stripped),
         );
-        return true;
+        return { ok: true, shelf: stripped };
       } catch {
-        return false;
+        return { ok: false, shelf };
       }
     }
   }
+}
+
+export function saveShelf(shelf: ShelfState): boolean {
+  return persistShelf(shelf).ok;
 }
 
 function updateChapter(
@@ -179,8 +183,7 @@ function updateChapter(
       [chapterId]: updater(current.chapters[chapterId] ?? {}),
     },
   };
-  saveShelf(next);
-  return next;
+  return persistShelf(next).shelf;
 }
 
 export function saveChapterOpened(
@@ -260,8 +263,7 @@ export function saveCachedTranslation(
       },
     },
   };
-  saveShelf(next);
-  return next;
+  return persistShelf(next).shelf;
 }
 
 export function saveCachedGuide(
@@ -282,6 +284,5 @@ export function saveCachedGuide(
       },
     },
   };
-  saveShelf(next);
-  return next;
+  return persistShelf(next).shelf;
 }
