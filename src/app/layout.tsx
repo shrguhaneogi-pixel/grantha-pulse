@@ -1,6 +1,9 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import {
   Cormorant_Garamond,
+  Instrument_Sans,
+  JetBrains_Mono,
+  Newsreader,
   Noto_Sans_Gujarati,
   Noto_Sans_Gurmukhi,
   Noto_Sans_Kannada,
@@ -18,6 +21,28 @@ const cormorantGaramond = Cormorant_Garamond({
   subsets: ["latin"],
   weight: ["400", "500", "600"],
   variable: "--font-cormorant-garamond",
+  display: "swap",
+});
+
+const newsreader = Newsreader({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  style: ["normal", "italic"],
+  variable: "--font-newsreader",
+  display: "swap",
+});
+
+const instrumentSans = Instrument_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-instrument-sans",
+  display: "swap",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-jetbrains-mono",
   display: "swap",
 });
 
@@ -84,8 +109,11 @@ const notoSansOriya = Noto_Sans_Oriya({
   display: "swap",
 });
 
-const landingFontVariables = [
+const appFontVariables = [
   cormorantGaramond.variable,
+  newsreader.variable,
+  instrumentSans.variable,
+  jetbrainsMono.variable,
   notoSerifDevanagari.variable,
   notoSerifBengali.variable,
   notoSansTamil.variable,
@@ -98,13 +126,20 @@ const landingFontVariables = [
 ].join(" ");
 
 export const metadata: Metadata = {
-  title: "GranthaPulse — Active Recall Reading Studio",
-  description: "A multilingual reading companion powered by nine Sarvam AI products.",
+  title: "GranthaPulse — The Living Library",
+  description:
+    "A multilingual active recall reading sanctuary powered by eleven Sarvam AI products.",
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={landingFontVariables}>
+    <html lang="en" className={appFontVariables}>
       <body>{children}</body>
     </html>
   );
