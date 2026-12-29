@@ -1,73 +1,209 @@
 # GranthaPulse
 
-GranthaPulse is a zero-login, Vercel-native active-recall reading studio for the Sarvam AI Year-End Hackathon (Track 01: Read More Books), powered by **11 live Sarvam AI products** across **10 Indian languages plus `en-IN`**.
+**The Living Library** - a multilingual, zero-login active-recall reading sanctuary powered by the Sarvam AI ecosystem.
 
-Live production: `https://granthapulse.vercel.app`
+[![Live Demo](https://img.shields.io/badge/Live-granthapulse.vercel.app-2563eb?style=for-the-badge)](https://granthapulse.vercel.app)
+[![Next.js](https://img.shields.io/badge/Next.js-16-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)](https://nextjs.org/)
+[![Sarvam AI](https://img.shields.io/badge/Sarvam%20AI-11%20Products-ea580c?style=for-the-badge)](https://www.sarvam.ai/)
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg?style=for-the-badge)](LICENSE)
 
-## Local setup
+GranthaPulse turns reading into a guided learning loop: read a chapter, translate it, generate active-recall questions, speak an answer, receive calibrated feedback, and compile a spaced-review plan. The experience moves from a scroll-based 3D India Gate into a focused, language-aware reading studio.
 
-```bash
-npm install
-cp .env.example .env.local
-# Set SARVAM_API_KEY in .env.local
-npm run dev
-```
+<p align="center">
+  <img src="public/screenshots/image copy.png" alt="GranthaPulse reading studio" width="100%">
+</p>
 
-Open `http://localhost:3000`.
+> Replace or update `public/screenshots/granthapulse-studio.png` to refresh the project preview.
 
-Without `SARVAM_API_KEY`, the interface and health endpoint remain available. Live Sarvam routes return HTTP `503` with `{ "error": "SARVAM_API_KEY is not configured" }`. HTTP `429` is retried with exponential backoff, and HTTP `402` (credits exhausted) is never retried and surfaces clearly.
+---
 
-## Environment
+## Experience
 
-| Variable | Required | Purpose |
-| --- | --- | --- |
-| `SARVAM_API_KEY` | Live demo | Sarvam SDK (`sarvamai`), Managed Agents (`@sarvam/managed-agents`), Prism REST, and Token Factory OpenAI-compatible client |
-| `SARVAM_VOICE_AGENT_ID` | Voice Agents | App ID for the Sarvam Voice Agents Socratic recall tutor |
-| `SARVAM_ORG_ID` | Voice Agents | Organization ID required by `@sarvam/voice-agents-sdk` app-runtime URL |
-| `SARVAM_WORKSPACE_ID` | Voice Agents | Workspace ID required by `@sarvam/voice-agents-sdk` app-runtime URL |
-| `SARVAM_VOICE_API_KEY` | Voice Agents (optional override) | Dedicated `X-API-Key` for `apps.sarvam.ai` if different from `SARVAM_API_KEY` |
-| `SARVAM_COWORK_AGENT_ID` | Optional | Reuse a specific Managed Agent ID instead of auto-creating/caching `GranthaPulse Study Coach` |
+### 1. Enter through the sanctuary
+
+- Scroll through a full-screen Three.js interpretation of India Gate.
+- Switch between celestial light and dark themes.
+- Open the floating sanctuary and choose an Indian state.
+- Jump directly into the studio with a pre-selected language.
+
+### 2. Read, translate, and listen
+
+- Read bundled public-domain excerpts from Marcus Aurelius, Panchatantra, and Rabindranath Tagore.
+- Paste a custom chapter or excerpt.
+- Translate side by side in formal, colloquial, or code-mixed tone.
+- Switch transliteration between native script, Roman script, or fully native text.
+- Generate narration with Bulbul.
+
+### 3. Practice active recall
+
+- Generate a three-point study guide, Socratic questions, and key terms.
+- Highlight important concepts inside the chapter.
+- Record a spoken answer with Saaras.
+- Grade understanding against the source passage with Sarvam Prism.
+- Receive a calibrated mastery level and next-review date.
+
+### 4. Expand the reading workspace
+
+- Parse PDFs with Document AI.
+- Dictate margin notes with Dictate.
+- Clone a reference voice or synthesize text with Content Studio.
+- Start a live Socratic voice call with Voice Agents.
+- Compile a cross-book retention plan with Cowork / Managed Agents.
+- Search concepts across the bundled library with Token Factory.
+
+### 5. Inspect live engine activity
+
+The Engine Inspector logs each call with the product, model, endpoint, language, status, timestamp, and latency.
+
+---
 
 ## Supported languages
 
-`hi-IN`, `bn-IN`, `ta-IN`, `te-IN`, `mr-IN`, `gu-IN`, `kn-IN`, `ml-IN`, `pa-IN`, `or-IN` (normalized to `od-IN` for APIs that require it; kept as `or-IN` for Dictate), and `en-IN`.
+| Language        | Code    |
+| --------------- | ------- |
+| Hindi           | `hi-IN` |
+| Bengali         | `bn-IN` |
+| Tamil           | `ta-IN` |
+| Telugu          | `te-IN` |
+| Marathi         | `mr-IN` |
+| Gujarati        | `gu-IN` |
+| Kannada         | `kn-IN` |
+| Malayalam       | `ml-IN` |
+| Punjabi         | `pa-IN` |
+| Odia            | `or-IN` |
+| English (India) | `en-IN` |
 
-## Architecture
+Odia is normalized to `od-IN` for Sarvam APIs that require it and remains `or-IN` for Dictate.
 
-- `src/app/api/**/route.ts`: Vercel Node.js route handlers (`runtime = "nodejs"`, `maxDuration = 60`).
-- `src/lib/sarvam.ts`: Shared client helper, `429` retry, `402` error formatting, and telemetry wrapper.
-- `src/lib/languages.ts`: Shared client-safe list of 10 Indian languages + `en-IN`.
-- `src/data/samples.ts`: Three public-domain reading chapters.
-- `public/samples/sample-chapter.pdf`: Bundled 1-page sample PDF for 1-click Document AI testing.
-- `public/samples/sample-voice.wav`: Bundled reference WAV (Bulbul) for 1-click Voice Cloning testing.
-- `src/components/EngineInspector.tsx`: Live Sarvam Engine Inspector call log.
-- `src/components/landing/`: 3D India Gate landing page, sanctuary book chamber, celestial theme toggles, and interactive vector India map.
-- `src/components/landing/data/india-states.topo.json`: Local bundled TopoJSON map dataset (36 geometries, zero external CDN requests).
-- `src/components/landing/config/assets.ts`: Asset config including the optional `ASSETS.indiaGateGlb` hook (`null` uses the procedural 3D monument).
-- `src/components/GranthaStudio.tsx`: Reading, recall, studio (Document AI, Dictate, Voice Cloning), and cross-book workspace.
-- `src/app/page.tsx`: Root router rendering the 3D landing page by default and the studio on `/?lang=<code>` deep links.
+---
 
-## Landing page & deep links
+## Sarvam AI integration
 
-Visiting `/` launches the minimal 3D India Gate experience (Light/Dark celestial toggles at scroll `0%`, scrolling through the arch into the sanctuary book chamber, and clicking the book to open the vector India atlas). Selecting a highlighted state navigates directly to `/?lang=<code>` (for example `/?lang=bn-IN` for Bengali or `/?lang=or-IN` for Odia) with that language pre-selected in the Reading Studio. Any empty or invalid `?lang=` value falls back to the landing page.
+| Product                 | GranthaPulse feature             | API route                        |
+| ----------------------- | -------------------------------- | -------------------------------- |
+| Sarvam 105B             | Study guides and Socratic recall | `POST /api/study-guide`          |
+| Mayura                  | Translation and transliteration  | `POST /api/translate`            |
+| Bulbul                  | Audio narration                  | `POST /api/tts`                  |
+| Saaras                  | Spoken-answer transcription      | `POST /api/stt`                  |
+| Sarvam Prism            | Calibrated mastery grading       | `POST /api/prism/grade`          |
+| Token Factory           | Cross-book conceptual search     | `POST /api/token-factory/search` |
+| Document AI             | PDF parsing                      | `POST /api/doc-ai/parse`         |
+| Dictate                 | Voice-to-note dictation          | `POST /api/dictate`              |
+| Content Studio          | Reference voice cloning          | `POST /api/studio/voice-clone`   |
+| Voice Agents            | Live spoken recall tutor         | `/api/voice-agent/*`             |
+| Cowork / Managed Agents | Markdown retention plan          | `POST /api/cowork/digest`        |
 
-To swap the procedural monument for a custom hosted GLB model, set `ASSETS.indiaGateGlb` in `src/components/landing/config/assets.ts` to the model URL (for example `"/landing/india-gate.glb"`). `GLTFLoader` is dynamically imported only when `indiaGateGlb` is non-null.
+The API routes use the Node.js runtime with a 60-second Vercel duration. Shared helpers provide:
 
-## Product matrix (11/11 Live Sarvam AI Products)
+- missing-key `503` responses
+- HTTP `429` exponential backoff
+- immediate surfacing of HTTP `402` credit exhaustion
+- live call telemetry
+- centralized Sarvam language normalization
 
-| # | Product | Status | Route |
-| --- | --- | --- | --- |
-| 1 | Sarvam 105B | Live | `POST /api/study-guide` |
-| 2 | Mayura | Live | `POST /api/translate` |
-| 3 | Bulbul | Live | `POST /api/tts` |
-| 4 | Saaras | Live | `POST /api/stt` |
-| 5 | Sarvam Prism | Live | `POST /api/prism/grade` |
-| 6 | Token Factory | Live | `POST /api/token-factory/search` |
-| 7 | Document AI | Live | `POST /api/doc-ai/parse` |
-| 8 | Dictate | Live | `POST /api/dictate` |
-| 9 | Content Studio (Voice Cloning) | Live | `POST /api/studio/voice-clone` |
-| 10 | Voice Agents | Live | `GET /api/voice-agent/orgs/[orgId]/workspaces/[workspaceId]/apps/[appId]/url` |
-| 11 | Cowork / Managed Agents | Live | `POST /api/cowork/digest` |
+---
+
+## Tech stack
+
+- Next.js 16 App Router
+- React 19
+- TypeScript 5
+- Tailwind CSS 4
+- Three.js
+- D3 Geo / TopoJSON
+- Sarvam SDK and REST integrations
+- Vercel
+- Lucide React
+
+---
+
+## Local setup
+
+### Prerequisites
+
+- Node.js 20 or newer
+- npm
+- A Sarvam API key for live integrations
+
+### Install and run
+
+```bash
+git clone <repository-url>
+cd granthapulse
+npm ci
+cp .env.example .env.local
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000).
+
+The interface and `/api/health` remain available without an API key. Live Sarvam routes return `503` with:
+
+```json
+{
+  "error": "SARVAM_API_KEY is not configured"
+}
+```
+
+---
+
+## Environment variables
+
+| Variable                 | Required          | Purpose                                                       |
+| ------------------------ | ----------------- | ------------------------------------------------------------- |
+| `SARVAM_API_KEY`         | Live products     | Main SDK, REST, OpenAI-compatible, and Cowork integration key |
+| `SARVAM_VOICE_AGENT_ID`  | Voice Agents      | Managed voice app ID                                          |
+| `SARVAM_ORG_ID`          | Voice Agents      | Sarvam organization ID                                        |
+| `SARVAM_WORKSPACE_ID`    | Voice Agents      | Sarvam workspace ID                                           |
+| `SARVAM_VOICE_API_KEY`   | Optional override | Dedicated Voice Agents `X-API-Key`                            |
+| `SARVAM_COWORK_AGENT_ID` | Optional          | Reuse a specific Cowork / Managed Agent                       |
+
+Only `SARVAM_API_KEY` is required for the general live demo. Voice Agents additionally needs the app, organization, and workspace IDs.
+
+---
+
+## Deep links
+
+```text
+/                    # India Gate landing page
+/?lang=hi-IN         # Hindi reading studio
+/?lang=bn-IN         # Bengali reading studio
+/?lang=or-IN         # Odia reading studio
+/?lang=en-IN         # English (India) reading studio
+```
+
+Empty or invalid `lang` values return the landing page.
+
+---
+
+## Project structure
+
+```text
+src/
+├── app/
+│   ├── api/                  # Sarvam server routes
+│   ├── globals.css           # Global visual system
+│   ├── layout.tsx            # Fonts and metadata
+│   └── page.tsx              # Landing/studio router
+├── components/
+│   ├── landing/              # Three.js sanctuary and India map
+│   ├── GranthaStudio.tsx     # Reading workspace
+│   ├── EngineInspector.tsx   # Live telemetry
+│   └── VoiceRecallCall.tsx   # Voice Agents client
+├── data/
+│   └── samples.ts            # Bundled reading chapters
+└── lib/
+    ├── languages.ts          # Shared language codes
+    └── sarvam.ts             # Shared SDK, retry, and telemetry helpers
+public/
+├── landing/                  # Celestial and landing assets
+├── samples/                  # Sample PDF and WAV
+└── screenshots/              # README preview
+scripts/
+└── record-live-demo.mjs      # Live demo capture workflow
+```
+
+---
 
 ## Verification
 
@@ -76,3 +212,35 @@ npm run typecheck
 npm run lint
 npm run build
 ```
+
+The project was last verified successfully with all three commands.
+
+---
+
+## Deployment
+
+GranthaPulse is configured for Vercel. Import the repository, select the Next.js framework preset, and add the environment variables above in Project Settings.
+
+The default build and install commands are:
+
+```bash
+npm ci
+npm run build
+```
+
+---
+
+## Demo assets
+
+The repository includes one-click test files:
+
+- `public/samples/sample-chapter.pdf`
+- `public/samples/sample-voice.wav`
+
+They are useful for Document AI and Voice Cloning flows without additional setup.
+
+---
+
+## License
+
+Licensed under the GNU General Public License v3.0. See [LICENSE](LICENSE).
